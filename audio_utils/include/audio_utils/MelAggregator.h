@@ -20,6 +20,7 @@
 #include <audio_utils/MelProcessor.h>
 #include <map>
 #include <mutex>
+#include <utils/Timers.h>
 
 namespace android::audio_utils {
 
@@ -31,13 +32,22 @@ struct MelRecord {
      * value in the array was recorded at time: timestamp.
      */
     std::vector<float> mels;
-    /** Corresponds to the time when the first MEL entry in MelRecord was recorded. */
+    /** Device timestamp in seconds when the first MEL entry in MelRecord was recorded. */
     int64_t timestamp;
+    /** System time of the earliest source MelRecord creation. */
+    int64_t creationTimeNs;
 
     MelRecord(audio_port_handle_t portId,
               std::vector<float> mels,
               int64_t timestamp)
-        : portId(portId), mels(std::move(mels)), timestamp(timestamp) {}
+        : MelRecord(portId, std::move(mels), timestamp, systemTime(SYSTEM_TIME_REALTIME)) {}
+
+    MelRecord(audio_port_handle_t portId,
+              std::vector<float> mels,
+              int64_t timestamp,
+              int64_t creationTimeNs)
+        : portId(portId), mels(std::move(mels)), timestamp(timestamp),
+          creationTimeNs(creationTimeNs) {}
 
     inline bool overlapsEnd(const MelRecord& record) const {
         return timestamp + static_cast<int64_t>(mels.size()) > record.timestamp;
