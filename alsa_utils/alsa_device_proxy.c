@@ -175,7 +175,7 @@ int proxy_open(alsa_device_proxy * proxy)
     }
 
     proxy->pcm = pcm_open(profile->card, profile->device,
-            profile->direction | ALSA_CLOCK_TYPE, &proxy->alsa_config);
+            profile->direction | ALSA_CLOCK_TYPE | profile->flags, &proxy->alsa_config);
     if (proxy->pcm == NULL) {
         return -ENOMEM;
     }
@@ -392,7 +392,7 @@ int proxy_scan_rates(alsa_device_proxy * proxy,
         }
         alsa_config.rate = sample_rates[rate_index];
         alsa_pcm = pcm_open(profile->card, profile->device,
-                profile->direction | ALSA_CLOCK_TYPE, &alsa_config);
+                profile->direction | ALSA_CLOCK_TYPE | profile->flags, &alsa_config);
         if (alsa_pcm != NULL) {
             if (pcm_is_ready(alsa_pcm)) {
                 pcm_close(alsa_pcm);

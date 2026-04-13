@@ -61,6 +61,7 @@ static const unsigned std_sample_rates[] =
 static void profile_reset(alsa_device_profile* profile)
 {
     profile->card = profile->device = -1;
+    profile->flags = 0;
     profile->extra_latency_ms = 0;
 
     /* terminate the attribute arrays with invalid values */
@@ -703,8 +704,9 @@ void profile_dump(const alsa_device_profile* profile, int fd)
     }
 
     /* card/device/direction */
-    dprintf(fd, "  card:%d, device:%d - %s\n",
-                profile->card, profile->device, profile->direction == PCM_OUT ? "OUT" : "IN");
+    dprintf(fd, "  card:%d, device:%d - %s, flags:0x%X\n", profile->card,
+            profile->device, profile->direction == PCM_OUT ? "OUT" : "IN",
+            profile->flags);
 
     /* formats */
     dprintf(fd, "  Formats: ");
