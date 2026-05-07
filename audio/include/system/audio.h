@@ -19,7 +19,6 @@
 #define ANDROID_AUDIO_CORE_H
 
 #include <float.h>
-#include <stdatomic.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -519,11 +518,6 @@ struct __attribute__((aligned(8))) audio_config {
     uint32_t frame_count;
 };
 typedef struct audio_config audio_config_t;
-
-struct audio_mmap_track_cblk_t {
-    atomic_llong readCounter;
-    atomic_llong writeCounter;
-};
 
 static const audio_config_t AUDIO_CONFIG_INITIALIZER = {
     /* .sample_rate = */ 0,
