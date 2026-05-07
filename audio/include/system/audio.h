@@ -1028,6 +1028,7 @@ static inline bool audio_gains_are_equal(const struct audio_gain* lhs, const str
 extern "C++" {
 #include <map>
 #include <set>
+#include <stdatomic.h>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -1186,6 +1187,11 @@ static inline bool audio_ports_v7_are_equal(
                    lhs->extra_audio_descriptors, lhs->num_extra_audio_descriptors,
                    rhs->extra_audio_descriptors, rhs->num_extra_audio_descriptors);
 }
+
+struct audio_mmap_track_cblk_t {
+    atomic_llong readCounter;
+    atomic_llong writeCounter;
+};
 
 } // extern "C++"
 #endif // __cplusplus
