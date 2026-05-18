@@ -2413,8 +2413,6 @@ static inline bool audio_is_system_usage(audio_usage_t audioUsage)
         case AUDIO_USAGE_VEHICLE_STATUS:
         case AUDIO_USAGE_ANNOUNCEMENT:
         case AUDIO_USAGE_SPEAKER_CLEANUP:
-        case AUDIO_USAGE_NOTIFICATION_VIBRATION:
-        case AUDIO_USAGE_RINGTONE_VIBRATION:
             return true;
         default:
             return false;
