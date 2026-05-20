@@ -19,6 +19,7 @@
 
 #include "audio-base.h"
 #include "audio-hal-enums.h"
+#include "audio-no-system-decls.h"
 #include "audio_common-base.h"
 
 /** Define helper values to iterate over enum, extend them or checking value validity.

@@ -29,6 +29,7 @@
 #include "audio-base-utils.h"
 #include "audio-base.h"
 #include "audio-hal-enums.h"
+#include "audio-no-system-decls.h"
 #include "audio_common-base.h"
 
 /*
