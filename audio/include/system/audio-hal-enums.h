@@ -56,6 +56,8 @@
 #include <string.h>
 #include <sys/cdefs.h>
 
+#include "audio-no-system-decls.h"
+
 __BEGIN_DECLS
 
 #define AUDIO_ENUM_QUOTE(x) #x

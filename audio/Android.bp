@@ -26,10 +26,6 @@ cc_library_headers {
         windows: {
             enabled: true,
         },
-        vendor: {
-            // product variant does not require this flag
-            cflags: ["-DAUDIO_NO_SYSTEM_DECLARATIONS"],
-        },
     },
     min_sdk_version: "29",
     apex_available: [
