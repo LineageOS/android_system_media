@@ -948,8 +948,8 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
               region is used, all non-zero weights will have the same effect. A region with 0
               weight is ignored.
 
-              If all regions have 0 weight, then no specific metering area needs to be used by the
-              camera device.
+              If all regions have 0 weight, the camera device returns to the default
+              auto-exposure metering behavior.
 
               If the metering region is outside the used android.scaler.cropRegion returned in
               capture result metadata, the camera device will ignore the sections outside the crop
@@ -1304,8 +1304,8 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
               is used, all non-zero weights will have the same effect. A region with 0 weight is
               ignored.
 
-              If all regions have 0 weight, then no specific metering area needs to be used by the
-              camera device. The capture result will either be a zero weight region as well, or
+              If all regions have 0 weight, the camera device returns to the default focus metering
+              behavior. The capture result will either be a zero weight region as well, or
               the region selected by the camera device as the focus area of interest.
 
               If the metering region is outside the used android.scaler.cropRegion returned in
@@ -1665,8 +1665,8 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
               only one region is used, all non-zero weights will have the same effect. A region with
               0 weight is ignored.
 
-              If all regions have 0 weight, then no specific metering area needs to be used by the
-              camera device.
+              If all regions have 0 weight, the camera device returns to the default white balance
+              metering behavior.
 
               If the metering region is outside the used android.scaler.cropRegion returned in
               capture result metadata, the camera device will ignore the sections outside the crop
