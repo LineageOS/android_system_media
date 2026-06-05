@@ -1746,7 +1746,9 @@ inline auto vminv(const T& a) {
 
 // Workaround for missing method.
 #if defined(USE_NEON) && defined(__aarch64__)
-float64x2_t vmlaq_n_f64(float64x2_t __p0, float64x2_t __p1, float64_t __p2);
+static inline float64x2_t vmlaq_n_f64(float64x2_t __p0, float64x2_t __p1, float64_t __p2) {
+  return __p0 + __p1 * __p2;
+}
 #endif
 
 template<typename T, typename F>
