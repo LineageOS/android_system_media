@@ -41,6 +41,7 @@ typedef struct  {
     int card;
     int device;
     int direction; /* PCM_OUT or PCM_IN */
+    int flags; /* tinyalsa PCM_* flags, e.g. PCM_NONBLOCK */
     int extra_latency_ms;  /* any extra latency in addition to the buffer */
 
     enum pcm_format formats[MAX_PROFILE_FORMATS];

@@ -38,6 +38,11 @@ cc_test {
     shared_libs: [
         "libbase",
         "libbinder",
+        "liblog",
+        "libutils",
+    ],
+    static_libs: [
+        "libaudioutils",
     ],
     header_libs: [
         "libaudioutils_headers",
@@ -188,6 +193,24 @@ cc_test {
 }
 
 cc_test {
+    name: "audio_property_tests",
+    host_supported: true,
+    srcs: ["audio_property_tests.cpp"],
+    shared_libs: [
+        "libaudioutils",
+        "libbase",
+        "liblog",
+        "libutils",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wextra",
+        "-Wthread-safety",
+    ],
+}
+
+cc_test {
     name: "audio_stringutils_tests",
     host_supported: true,
 
@@ -235,6 +258,35 @@ cc_test {
         "-Werror",
         "-Wextra",
         "-Wthread-safety",
+    ],
+}
+
+cc_test {
+    name: "audio_time_tests",
+
+    srcs: [
+        "audio_time_tests.cpp",
+    ],
+
+    shared_libs: [
+        // go/keep-sorted start
+        "libbase",
+        "liblog",
+        "libutils",
+        // go/keep-sorted end
+    ],
+
+    static_libs: [
+        "libaudioutils",
+    ],
+
+    cflags: [
+        // go/keep-sorted start
+        "-Wall",
+        "-Werror",
+        "-Wextra",
+        "-Wthread-safety",
+        // go/keep-sorted end
     ],
 }
 

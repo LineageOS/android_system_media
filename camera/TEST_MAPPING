@@ -3,5 +3,10 @@
     {
        "name": "camera_metadata_tests"
     }
+  ],
+  "imports": [
+    {
+      "path": "frameworks/av/camera"
+    }
   ]
 }

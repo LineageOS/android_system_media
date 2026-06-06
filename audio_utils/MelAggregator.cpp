@@ -188,15 +188,18 @@ std::vector<CsdRecord> MelAggregator::aggregateAndAddNewMelRecord_l(const MelRec
 
     int64_t newTimestamp = mel.timestamp;
     std::vector<float> newMels = mel.mels;
+    int64_t newCreationTimeNs = mel.creationTimeNs;
     auto mergeStart = mergeIt;
     int overlapStart = 0;
-    while(mergeIt != mMelRecords.end()) {
+    while (mergeIt != mMelRecords.end()) {
         const auto& [melRecordStart, melRecord] = *mergeIt;
         const auto [regionStart, regionEnd] = intersectRegion(melRecord, mel);
         if (regionStart >= regionEnd) {
             // no intersection
             break;
         }
+
+        newCreationTimeNs = std::min(newCreationTimeNs, melRecord.creationTimeNs);
 
         if (melRecordStart < regionStart) {
             newTimestamp = melRecordStart;
@@ -229,7 +232,7 @@ std::vector<CsdRecord> MelAggregator::aggregateAndAddNewMelRecord_l(const MelRec
 
     mMelRecords.emplace_hint(hint,
                              newTimestamp,
-                             MelRecord(mel.portId, newMels, newTimestamp));
+                             MelRecord(mel.portId, newMels, newTimestamp, newCreationTimeNs));
 
     return updateCsdRecords_l();
 }
