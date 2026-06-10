@@ -4102,7 +4102,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
       </dynamic>
       <controls>
         <entry name="zoomMethod" type="byte" visibility="fwk_public" enum="true"
-            hwlevel="limited" aconfig_flag="zoom_method" hal_version="3.11">
+            hwlevel="limited" hal_version="3.11">
           <enum>
             <value id="0">AUTO
             <notes>
