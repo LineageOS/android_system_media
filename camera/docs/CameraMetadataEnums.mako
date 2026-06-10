@@ -38,14 +38,14 @@ ${value.notes | javadoc(metadata)}\
 ${value.sdk_notes | javadoc(metadata)}\
     % endif
      * @see ${target_class}#${entry.name | jkey_identifier}
-    % if entry.applied_visibility in ('hidden', 'ndk_public', 'fwk_only', 'extension')\
-          or value.hidden:
-     * @hide
-    %endif
     % if value.deprecated:
      * @deprecated Please refer to this API documentation to find the alternatives
     % endif
      */
+    % if (entry.applied_visibility in ('hidden', 'ndk_public', 'fwk_only', 'extension')\
+          or value.hidden) and value.visibility != 'test':
+    @Hide
+    %endif
     % if value.deprecated:
     @Deprecated
     % endif
