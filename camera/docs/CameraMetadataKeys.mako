@@ -53,12 +53,12 @@ ${concatenated_info | javadoc(metadata)}\
   % endif
   % if entry.deprecated:
      * @deprecated
-${entry.deprecation_description | javadoc(metadata)}
-  % endif
-  % if entry.applied_visibility in ('hidden', 'ndk_public', 'fwk_only', 'extension', 'fwk_system_public'):
-     * @hide
+${entry.deprecation_description | javadoc(metadata)}\
   % endif
      */
+  % if entry.applied_visibility in ('hidden', 'ndk_public', 'fwk_only', 'extension'):
+    @Hide
+  % endif
   % if entry.deprecated:
     @Deprecated
   % endif
