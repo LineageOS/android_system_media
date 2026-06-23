@@ -31,7 +31,7 @@
 std::vector<camera_metadata_tag> extension_metadata_keys{
 % for sec in find_all_sections(metadata):
     % if sec.name in ("efv", "extension"):
-      % for entry in find_unique_entries(sec):
+      % for entry in remove_synthetic(find_unique_entries(sec)):
         % if entry.kind == 'dynamic':
             ${entry.name | csym},
         %endif

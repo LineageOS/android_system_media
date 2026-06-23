@@ -1008,6 +1008,8 @@ static tag_info_t android_extension[ANDROID_EXTENSION_END -
     { "currentType",                   TYPE_INT32  },
     [ ANDROID_EXTENSION_NIGHT_MODE_INDICATOR - ANDROID_EXTENSION_START ] =
     { "nightModeIndicator",            TYPE_INT32  },
+    [ ANDROID_EXTENSION_SELFIE_SEGMENTATION_PATH_DATA - ANDROID_EXTENSION_START ] =
+    { "selfieSegmentationPathData",    TYPE_FLOAT  },
 };
 
 static tag_info_t android_jpegr[ANDROID_JPEGR_END -
@@ -4304,6 +4306,9 @@ int camera_metadata_enum_snprint(uint32_t tag,
                 default:
                     msg = "error: enum value out of range";
             }
+            break;
+        }
+        case ANDROID_EXTENSION_SELFIE_SEGMENTATION_PATH_DATA: {
             break;
         }
 
@@ -8102,6 +8107,9 @@ int camera_metadata_enum_value(uint32_t tag,
                     ret = 0;
                     break;
                 }
+            break;
+        }
+        case ANDROID_EXTENSION_SELFIE_SEGMENTATION_PATH_DATA: {
             break;
         }
 
