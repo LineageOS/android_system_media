@@ -64,6 +64,9 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
     <typedef name="rectangle">
       <language name="java">android.graphics.Rect</language>
     </typedef>
+    <typedef name="path">
+      <language name="java">android.graphics.Path</language>
+    </typedef>
     <typedef name="size">
       <language name="java">android.util.Size</language>
     </typedef>
@@ -15345,6 +15348,65 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
 
             The value will be {@code UNKNOWN} in the following auto exposure modes: ON_AUTO_FLASH,
             ON_ALWAYS_FLASH, ON_AUTO_FLASH_REDEYE, or ON_EXTERNAL_FLASH.
+          </details>
+        </entry>
+        <entry name="selfieSegmentationPathData" type="float" visibility="fwk_only"
+        container="array" aconfig_flag="extension_green_screen" hal_version="3.12">
+          <array>
+            <size>n</size>
+          </array>
+          <description>The raw float array representing the selfie segmentation path.
+          </description>
+          <details>
+            This tag contains the serialized path data populated by the camera HAL
+            or the extension implementation. It is used to reconstruct the synthetic
+            {@link android.hardware.camera2.CaptureResult#EXTENSION_SELFIE_SEGMENTATION_PATH} key.
+          </details>
+          <hal_details>
+            The path is represented as a flat float array as a sequence of segments.
+
+            Each segment starts with a float representing the command (Verb),
+            and maps to the following Java {@link android.graphics.Path} methods
+            during reconstruction:
+
+            *   **0.0 (MOVE)**: Followed by 2 floats `[x, y]`.
+                Calls {@link android.graphics.Path#moveTo} with the destination point.
+            *   **1.0 (LINE)**: Followed by 2 floats `[x, y]`.
+                Calls {@link android.graphics.Path#lineTo} with the destination point.
+            *   **2.0 (QUAD)**: Followed by 4 floats `[ctrlX, ctrlY, endX, endY]`.
+                Calls {@link android.graphics.Path#quadTo} with the control and end points.
+            *   **3.0 (CONIC)**: Followed by 5 floats `[ctrlX, ctrlY, endX, endY, weight]`.
+                Calls {@link android.graphics.Path#conicTo} with the control point, end point, and conic weight.
+            *   **4.0 (CUBIC)**: Followed by 6 floats `[ctrl1X, ctrl1Y, ctrl2X, ctrl2Y, endX, endY]`.
+                Calls {@link android.graphics.Path#cubicTo} with the two control points and the end point.
+            *   **5.0 (CLOSE)**: Followed by 0 floats.
+                Calls {@link android.graphics.Path#close} to close the current contour.
+
+            The start point of each segment (except MOVE) is implicitly the
+            end point of the previous segment and is not serialized.
+
+            Note: The VERB_DONE command (6.0) is not serialized into the array.
+            The end of the array indicates the end of the path.
+          </hal_details>
+        </entry>
+        <entry name="selfieSegmentationPath" type="float" visibility="fwk_system_public"
+               synthetic="true" typedef="path" aconfig_flag="extension_green_screen" hal_version="3.12">
+          <description>Indicates the path of the persons in the image when the
+          extension is
+          {@link android.hardware.camera2.CameraExtensionCharacteristics#EXTENSION_SELFIE_SEGMENTATION}.
+          </description>
+          <details>
+            The path segmentation is produced by the camera device, and
+            indicates the spatial boundaries of the persons/subjects in the frame.
+
+            This key is designed for green screen features during screen recording, where the user's
+            front-facing camera feed is overlaid onto the other contents on the screen. This
+            path can be used to perform hit-testing to determine if the user is interacting with
+            the virtual objects on the screen or with the segmented selfie.
+
+            This key must be available if the capture session is an
+            {@link android.hardware.camera2.CameraExtensionCharacteristics#EXTENSION_SELFIE_SEGMENTATION}
+            extension session.
           </details>
         </entry>
       </dynamic>
