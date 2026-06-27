@@ -43118,6 +43118,10 @@ extension is
             <td class="entry_details" colspan="6">
               <p>The path segmentation is produced by the camera device,<wbr/> and
 indicates the spatial boundaries of the persons/<wbr/>subjects in the frame.<wbr/></p>
+<p>The coordinates of the path points are defined within the boundaries of the
+preview output surface buffer.<wbr/> The coordinate origin (0,<wbr/> 0) is at the top-left
+corner,<wbr/> and the maximum coordinates match the width and height of the preview
+output.<wbr/></p>
 <p>This key is designed for green screen features during screen recording,<wbr/> where the user's
 front-facing camera feed is overlaid onto the other contents on the screen.<wbr/> This
 path can be used to perform hit-testing to determine if the user is interacting with
