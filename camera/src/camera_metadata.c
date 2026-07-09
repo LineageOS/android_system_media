@@ -590,11 +590,11 @@ int validate_camera_metadata_structure(const camera_metadata_t *metadata,
 
             size_t data_entry_end = entry.data.offset + data_size;
             if (data_entry_end < entry.data.offset || // overflow check
-                data_entry_end > metadata->data_capacity) {
+                data_entry_end > metadata->data_count) {
 
-                ALOGE("%s: Entry index %zu data ends (%zu) beyond the capacity "
+                ALOGE("%s: Entry index %zu data ends (%zu) beyond the count "
                       "%" PRIu32, __FUNCTION__, i, data_entry_end,
-                      metadata->data_capacity);
+                      metadata->data_count);
                 return CAMERA_METADATA_VALIDATION_ERROR;
             }
 

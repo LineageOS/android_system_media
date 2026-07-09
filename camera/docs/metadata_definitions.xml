@@ -217,7 +217,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
               (or defaults if AWB has never been run).
             </notes>
             </value>
-            <value hal_version="3.11" aconfig_flag="color_temperature">CCT
+            <value hal_version="3.11">CCT
               <notes>Use
                 android.colorCorrection.colorTemperature and
                 android.colorCorrection.colorTint to adjust the white balance based
@@ -440,7 +440,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
       </static>
       <controls>
         <entry name="colorTemperature" type="int32" visibility="public" optional="true"
-          aconfig_flag="color_temperature" hal_version="3.11">
+          hal_version="3.11">
           <description>
             Specifies the color temperature for CCT mode in Kelvin
             to adjust the white balance of the image.
@@ -460,7 +460,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
           </details>
         </entry>
         <entry name="colorTint" type="int32" visibility="public" optional="true"
-          aconfig_flag="color_temperature" hal_version="3.11">
+          hal_version="3.11">
           <description>
             Specifies the color tint for CCT mode to adjust the white
             balance of the image.
@@ -493,7 +493,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
       <static>
         <entry name="colorTemperatureRange" type="int32" visibility="public"
                optional="true" container="array" typedef="rangeInt"
-               aconfig_flag="color_temperature" hal_version="3.11">
+               hal_version="3.11">
           <array>
             <size>2</size>
           </array>
@@ -513,7 +513,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
         </entry>
         <entry name="availableModes" type="byte" visibility="public"
         optional="true" type_notes="list of enums" container="array" typedef="enumList"
-        aconfig_flag="color_temperature" hal_version="3.11">
+        hal_version="3.11">
           <array>
             <size>n</size>
           </array>

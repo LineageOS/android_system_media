@@ -1925,3 +1925,64 @@ TEST(camera_metadata, buffer_alignment) {
     delete[] dst;
     FINISH_USING_CAMERA_METADATA(m);
 }
+
+namespace {
+struct camera_metadata_header_inspect {
+    uint32_t                 size;
+    uint32_t                 version;
+    uint32_t                 flags;
+    uint32_t                 entry_count;
+    uint32_t                 entry_capacity;
+    uint32_t                 entries_start;
+    uint32_t                 data_count;
+    uint32_t                 data_capacity;
+    uint32_t                 data_start;
+    uint32_t                 padding;
+    metadata_vendor_id_t     vendor_id;
+};
+
+struct camera_metadata_buffer_entry_inspect {
+    uint32_t tag;
+    uint32_t count;
+    union {
+        uint32_t offset;
+        uint8_t  value[4];
+    } data;
+    uint8_t  type;
+    uint8_t  reserved[3];
+};
+}
+
+TEST(camera_metadata, oob_data_entry_validation) {
+    const size_t entry_capacity = 5;
+    const size_t data_capacity = 100;
+    camera_metadata_t *m = allocate_camera_metadata(entry_capacity, data_capacity);
+    ASSERT_NE(nullptr, m);
+
+    float colorCorrectionGains[] = {1.69f, 1.00f, 1.00f, 2.41f};
+    ASSERT_EQ(OK, add_camera_metadata_entry(m, ANDROID_COLOR_CORRECTION_GAINS,
+                                            colorCorrectionGains,
+                                            ARRAY_SIZE(colorCorrectionGains)));
+    EXPECT_EQ(OK, validate_camera_metadata_structure(m, NULL));
+
+    camera_metadata_header_inspect *header = (camera_metadata_header_inspect *)m;
+    camera_metadata_buffer_entry_inspect *entries =
+            (camera_metadata_buffer_entry_inspect *)((uint8_t *)m + header->entries_start);
+
+    ASSERT_EQ(1u, header->entry_count);
+    ASSERT_LE(16u, header->data_count);
+    ASSERT_EQ(100u, header->data_capacity);
+
+    // Modify entry data offset to point into uninitialized slack space
+    // (greater than data_count, but less than data_capacity)
+    uint32_t orig_offset = entries[0].data.offset;
+    entries[0].data.offset += 24;
+    EXPECT_EQ(CAMERA_METADATA_VALIDATION_ERROR, validate_camera_metadata_structure(m, NULL));
+
+    // Restore offset and verify OK
+    entries[0].data.offset = orig_offset;
+    EXPECT_EQ(OK, validate_camera_metadata_structure(m, NULL));
+
+    FINISH_USING_CAMERA_METADATA(m);
+}
+
