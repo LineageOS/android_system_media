@@ -353,6 +353,11 @@ static inline CONSTEXPR audio_channel_mask_t audio_channel_mask_from_representat
     return (audio_channel_mask_t) ((representation << AUDIO_CHANNEL_COUNT_MAX) | bits);
 }
 
+static inline CONSTEXPR bool audio_is_acn_channel_mask(audio_channel_mask_t channel)
+{
+    return audio_channel_mask_get_representation(channel) == AUDIO_CHANNEL_REPRESENTATION_ACN;
+}
+
 /*
  * Returns true so long as stereo channels are present in the channel mask.
  *
@@ -1588,6 +1593,51 @@ static inline CONSTEXPR uint32_t audio_channel_count_from_acn_mask(audio_channel
 
 static inline CONSTEXPR bool audio_acn_mask_is_horizontal(audio_channel_mask_t mask) {
     return (mask & AUDIO_ACN_HORIZONTAL) == AUDIO_ACN_HORIZONTAL;
+}
+
+/**
+ * A fast integer square root helper for Ambisonics (ACN) channel calculations.
+ * Clamps to 15 for values >= 225, which corresponds to the maximum supported ACN order 14.
+ * Input 'n' must be less than 256.
+ */
+static inline CONSTEXPR int audio_acn_int_sqrt(uint32_t n) {
+    if (n >= 225) return 15;
+#ifdef __cplusplus
+    constexpr
+#else
+    static const
+#endif
+    uint8_t table[] = {
+        0,
+        1, 1, 1,
+        2, 2, 2, 2, 2,
+        3, 3, 3, 3, 3, 3, 3,
+        4, 4, 4, 4, 4, 4, 4, 4, 4,
+        5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+        8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+        9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9,
+        10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
+        11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,
+        12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,
+        12, 12,
+        13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13,
+        13, 13, 13, 13,
+        14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14,
+        14, 14, 14, 14, 14, 14
+    };
+    return table[n];
+}
+
+static inline CONSTEXPR int audio_acn_mask_to_order(audio_channel_mask_t mask) {
+    int count = audio_channel_count_from_acn_mask(mask);
+    if (count < 1) return -1;
+    if (audio_acn_mask_is_horizontal(mask)) {
+        return (count - 1) / 2;
+    } else {
+        return audio_acn_int_sqrt(count) - 1;
+    }
 }
 
 /* Returns the number of channels from an input channel mask,
