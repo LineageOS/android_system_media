@@ -16,6 +16,8 @@
 
 #include <audio_utils/ErrorLog.h>
 
+#include <new>
+
 using namespace android;
 
 error_log_t *error_log_create(size_t entries, int64_t aggregate_ns)
