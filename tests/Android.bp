@@ -85,7 +85,7 @@ cc_test {
     name: "systemaudio_tests",
 
     shared_libs: [
-        "libaudiofoundation",
+        "libaudiofoundation_system",
         "libbase",
         "liblog",
         "libmedia_helper",
