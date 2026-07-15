@@ -17,6 +17,9 @@
 #pragma once
 
 #include <android-base/thread_annotations.h>
+#include <utils/Errors.h>
+#include <utils/Timers.h> // For nsecs_t
+
 #include <atomic>
 #include <condition_variable>
 #include <functional>
@@ -25,8 +28,7 @@
 #include <mutex>
 #include <set>
 #include <thread>
-#include <utils/Errors.h>
-#include <utils/Timers.h> // For nsecs_t
+#include <vector>
 
 namespace android::audio_utils {
 
