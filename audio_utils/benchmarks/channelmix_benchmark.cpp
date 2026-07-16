@@ -48,135 +48,173 @@ static constexpr audio_channel_mask_t kChannelPositionMasks[] = {
     AUDIO_CHANNEL_OUT_22POINT2,
 };
 
+static constexpr audio_channel_mask_t kAmbisonicsChannelMasks[] = {
+    AUDIO_CHANNEL_ACN_ORDER_1,
+    AUDIO_CHANNEL_ACN_ORDER_3,
+    AUDIO_CHANNEL_ACN_ORDER_7,
+    AUDIO_CHANNEL_ACN_ORDER_3_HRZ,
+    AUDIO_CHANNEL_ACN_ORDER_7_HRZ,
+};
+
+static const char* channel_mask_to_string(audio_channel_mask_t mask) {
+    if (audio_channel_mask_get_representation(mask) == AUDIO_CHANNEL_REPRESENTATION_ACN) {
+        return audio_channel_acn_mask_to_string(mask);
+    }
+    return audio_channel_out_mask_to_string(mask);
+}
+
 /*
-$ adb shell /data/benchmarktest64/channelmix_benchmark/channelmix_benchmark
-Pixel 7 arm64 benchmark
+$ adb shell taskset 80 /data/benchmarktest64/channelmix_benchmark/channelmix_benchmark
+Pixel 9 arm64 benchmark (with fast-math optimized)
 
-------------------------------------------------------------------------------------------------
-Benchmark                                    Time                      CPU             Iteration
-------------------------------------------------------------------------------------------------
-channelmix_benchmark:
-  #BM_ChannelMix_Stereo/0             1584.624127461959 ns    1577.8786910297354 ns       443677
-  #BM_ChannelMix_Stereo/1             1584.678016063811 ns    1577.5935446358542 ns       443724
-  #BM_ChannelMix_Stereo/2             257.8439968596911 ns    256.73377516518275 ns      2727131
-  #BM_ChannelMix_Stereo/3            2817.8586154104814 ns    2805.4497511201575 ns       249518
-  #BM_ChannelMix_Stereo/4             3454.621091622776 ns     3438.280971421562 ns       203825
-  #BM_ChannelMix_Stereo/5             814.5202073907247 ns     810.8345646578592 ns       863298
-  #BM_ChannelMix_Stereo/6             814.6591305879139 ns     810.8376574553886 ns       863181
-  #BM_ChannelMix_Stereo/7            3450.1116802072984 ns     3435.144113779975 ns       203832
-  #BM_ChannelMix_Stereo/8            4075.6687216808855 ns     4056.735656426362 ns       172586
-  #BM_ChannelMix_Stereo/9            4075.1493397336594 ns    4056.1154684474764 ns       172506
-  #BM_ChannelMix_Stereo/10            4050.552323304721 ns     4031.185599428678 ns       173632
-  #BM_ChannelMix_Stereo/11             4772.08328528545 ns    4749.7996554086585 ns       147421
-  #BM_ChannelMix_Stereo/12           1207.4669943988806 ns     1201.779749169794 ns       582386
-  #BM_ChannelMix_Stereo/13           1206.6310224396407 ns    1201.2170626850327 ns       582675
-  #BM_ChannelMix_Stereo/14             5333.77644088611 ns     5307.639342522252 ns       131898
-  #BM_ChannelMix_Stereo/15           1305.1935398263006 ns    1299.0954717541388 ns       538840
-  #BM_ChannelMix_Stereo/16           1305.1100692447556 ns    1299.4297640484895 ns       538670
-  #BM_ChannelMix_Stereo/17            1886.552455306027 ns     1878.964744321161 ns       372479
-  #BM_ChannelMix_Stereo/18           1833.9518923822216 ns      1825.28045911661 ns       383432
-  #BM_ChannelMix_Stereo/19           2123.2422014413596 ns     2113.312087275008 ns       331183
-  #BM_ChannelMix_Stereo/20            2566.000912328837 ns    2554.4080810439914 ns       274024
-  #BM_ChannelMix_Stereo/21            9674.346659891693 ns     9572.201779926385 ns        72812
-  #BM_ChannelMix_Stereo/22            7064.819541015039 ns     7033.133485390462 ns        99524
-  #BM_ChannelMix_5Point1/0            3998.744585320616 ns     3979.878947907533 ns       175726
-  #BM_ChannelMix_5Point1/1           3996.7273735393856 ns    3979.5646336261952 ns       175845
-  #BM_ChannelMix_5Point1/2            571.1685188685985 ns     568.5066485512494 ns      1274789
-  #BM_ChannelMix_5Point1/3            6859.186952421266 ns     6827.083100769158 ns       102839
-  #BM_ChannelMix_5Point1/4            8247.552512539802 ns     8213.975847278873 ns        85332
-  #BM_ChannelMix_5Point1/5            647.7379762376627 ns     644.8995942251229 ns      1095435
-  #BM_ChannelMix_5Point1/6            653.6735856426786 ns     651.0027499009582 ns      1077857
-  #BM_ChannelMix_5Point1/7             8239.63233966818 ns     8201.233626783234 ns        85307
-  #BM_ChannelMix_5Point1/8            9876.205631112243 ns     9830.739673485414 ns        71176
-  #BM_ChannelMix_5Point1/9            9895.919856358605 ns     9852.652964371222 ns        71010
-  #BM_ChannelMix_5Point1/10           9926.404937439764 ns     9880.174425299469 ns        71211
-  #BM_ChannelMix_5Point1/11          11098.554419676255 ns    11046.770994052376 ns        63387
-  #BM_ChannelMix_5Point1/12           661.3799346937448 ns     658.2737776463655 ns      1075548
-  #BM_ChannelMix_5Point1/13           660.2247365241512 ns        657.1922621923 ns      1074387
-  #BM_ChannelMix_5Point1/14           12488.98408949619 ns    12429.793927017769 ns        56315
-  #BM_ChannelMix_5Point1/15           785.5108530564086 ns     781.8289591958687 ns       903340
-  #BM_ChannelMix_5Point1/16           786.4194859807196 ns     782.6872009662999 ns       894130
-  #BM_ChannelMix_5Point1/17           1220.481377951544 ns    1214.7925379524959 ns       574534
-  #BM_ChannelMix_5Point1/18          1033.1440404735665 ns    1025.1535907684895 ns       688251
-  #BM_ChannelMix_5Point1/19          1384.1550536582333 ns    1378.3095904839972 ns       508869
-  #BM_ChannelMix_5Point1/20          1859.6552118374757 ns    1851.2871329217771 ns       378734
-  #BM_ChannelMix_5Point1/21           21042.00829614576 ns    20954.427595914778 ns        33389
-  #BM_ChannelMix_5Point1/22           4865.180198686846 ns     4843.440710104699 ns       145556
-  #BM_ChannelMix_7Point1/0            5086.403517096561 ns     5066.400356235592 ns       136988
-  #BM_ChannelMix_7Point1/1             5092.64935733066 ns     5069.928712196951 ns       138018
-  #BM_ChannelMix_7Point1/2            580.8386797597832 ns     578.1633211791726 ns      1211931
-  #BM_ChannelMix_7Point1/3            8912.321896958316 ns     8873.011453286297 ns        78842
-  #BM_ChannelMix_7Point1/4           10968.632097606318 ns     10917.41972469887 ns        63930
-  #BM_ChannelMix_7Point1/5            726.8751572135141 ns     723.3895340485537 ns       967633
-  #BM_ChannelMix_7Point1/6            10990.37087972071 ns    10939.177440982927 ns        64134
-  #BM_ChannelMix_7Point1/7           10973.048671598453 ns    10913.438153663725 ns        64062
-  #BM_ChannelMix_7Point1/8           12721.667251641265 ns    12664.338230238987 ns        55273
-  #BM_ChannelMix_7Point1/9           12707.525889264853 ns    12654.736756227583 ns        55158
-  #BM_ChannelMix_7Point1/10          12749.720973614516 ns    12689.723798830073 ns        55217
-  #BM_ChannelMix_7Point1/11          14491.778839392775 ns     14434.37490176607 ns        48354
-  #BM_ChannelMix_7Point1/12           737.7057427091167 ns     734.2313228110585 ns       963796
-  #BM_ChannelMix_7Point1/13          14496.991651784358 ns    14422.233023217163 ns        48154
-  #BM_ChannelMix_7Point1/14          16464.798606889286 ns     16389.21455284934 ns        42782
-  #BM_ChannelMix_7Point1/15            559.213653594105 ns     556.9817588821725 ns      1277334
-  #BM_ChannelMix_7Point1/16           566.1605467286886 ns     563.6613941659941 ns      1254370
-  #BM_ChannelMix_7Point1/17          1253.3420120265812 ns    1248.0777030705242 ns       560261
-  #BM_ChannelMix_7Point1/18           1108.042257269461 ns     1102.862052077511 ns       635015
-  #BM_ChannelMix_7Point1/19           1527.825791177674 ns     1520.704571637185 ns       457451
-  #BM_ChannelMix_7Point1/20          1824.6548966125815 ns    1816.7435915419753 ns       384960
-  #BM_ChannelMix_7Point1/21           27557.99023414285 ns     27431.89951759037 ns        25497
-  #BM_ChannelMix_7Point1/22            5616.79751878036 ns     5587.643648062816 ns       125261
-  #BM_ChannelMix_7Point1Point4/0      7014.499259038577 ns     6984.192739569345 ns       100545
-  #BM_ChannelMix_7Point1Point4/1     7021.7462064411075 ns     6988.617095503731 ns       100038
-  #BM_ChannelMix_7Point1Point4/2      913.1760532582629 ns      908.506633272119 ns       770585
-  #BM_ChannelMix_7Point1Point4/3     12477.598480005978 ns     12422.15004616809 ns        56316
-  #BM_ChannelMix_7Point1Point4/4     15322.980915864659 ns    15255.479652302869 ns        45902
-  #BM_ChannelMix_7Point1Point4/5     1084.1117429089002 ns    1079.0443395615782 ns       648766
-  #BM_ChannelMix_7Point1Point4/6     15314.545660556396 ns     15241.66275902662 ns        45893
-  #BM_ChannelMix_7Point1Point4/7     15290.398910794553 ns    15229.703583487835 ns        45905
-  #BM_ChannelMix_7Point1Point4/8      17802.86192606147 ns    17706.310160968394 ns        39573
-  #BM_ChannelMix_7Point1Point4/9     17793.085298720172 ns    17701.706681480868 ns        39602
-  #BM_ChannelMix_7Point1Point4/10    17785.029805845286 ns     17695.70093032652 ns        39556
-  #BM_ChannelMix_7Point1Point4/11    20452.726370331704 ns    20362.743108316856 ns        34353
-  #BM_ChannelMix_7Point1Point4/12     905.1501997610313 ns     900.8145382372188 ns       778430
-  #BM_ChannelMix_7Point1Point4/13    20452.494213333222 ns    20357.311517942882 ns        34303
-  #BM_ChannelMix_7Point1Point4/14     22961.73918437959 ns     22856.77036601665 ns        30627
-  #BM_ChannelMix_7Point1Point4/15     822.5476244151616 ns     818.6498375120065 ns       864987
-  #BM_ChannelMix_7Point1Point4/16     827.1217072917217 ns     823.2904757872059 ns       850212
-  #BM_ChannelMix_7Point1Point4/17     991.5142018416226 ns     986.8850542623812 ns       709239
-  #BM_ChannelMix_7Point1Point4/18    1115.3075057537858 ns     1109.803063780115 ns       630463
-  #BM_ChannelMix_7Point1Point4/19      910.203049595069 ns     906.0727563637828 ns       772496
-  #BM_ChannelMix_7Point1Point4/20    1842.6523184706023 ns     1833.970990950399 ns       381674
-  #BM_ChannelMix_7Point1Point4/21     38800.57224890828 ns     38630.07895753978 ns        18111
-  #BM_ChannelMix_7Point1Point4/22      6308.58632322223 ns     6279.855444602969 ns       111459
-  #BM_ChannelMix_9Point1Point6/0      9649.865710953989 ns      9607.98667947049 ns        72895
-  #BM_ChannelMix_9Point1Point6/1       9648.56897947997 ns     9607.041150229887 ns        72855
-  #BM_ChannelMix_9Point1Point6/2     1467.4483873457445 ns    1460.8920743784784 ns       479117
-  #BM_ChannelMix_9Point1Point6/3     16716.733956963417 ns     16632.37615443196 ns        42012
-  #BM_ChannelMix_9Point1Point6/4     20287.965075704346 ns    20193.316337419117 ns        34675
-  #BM_ChannelMix_9Point1Point6/5     1464.4069860190825 ns    1457.8618415983076 ns       480159
-  #BM_ChannelMix_9Point1Point6/6      20273.38667475504 ns    20177.981372379003 ns        34626
-  #BM_ChannelMix_9Point1Point6/7     20287.996971267657 ns    20201.494432906646 ns        34668
-  #BM_ChannelMix_9Point1Point6/8      23717.49644218307 ns    23606.660708865922 ns        29653
-  #BM_ChannelMix_9Point1Point6/9     23693.305799054524 ns     23594.91264329071 ns        29660
-  #BM_ChannelMix_9Point1Point6/10       23732.312119779 ns    23620.915066919006 ns        29588
-  #BM_ChannelMix_9Point1Point6/11     27105.94758950138 ns    26974.348105900408 ns        25949
-  #BM_ChannelMix_9Point1Point6/12    1173.9943372248606 ns    1168.4729043473424 ns       598823
-  #BM_ChannelMix_9Point1Point6/13     27091.76928708911 ns    26973.336840077038 ns        25950
-  #BM_ChannelMix_9Point1Point6/14     30555.80730795895 ns    30412.954379561914 ns        23016
-  #BM_ChannelMix_9Point1Point6/15    1445.3035322833473 ns    1438.1497866413106 ns       486739
-  #BM_ChannelMix_9Point1Point6/16    1083.7163404776202 ns     1078.846160485561 ns       648806
-  #BM_ChannelMix_9Point1Point6/17    1105.8799540773066 ns    1100.7227664149027 ns       636723
-  #BM_ChannelMix_9Point1Point6/18     1104.793673683923 ns    1099.5597121488488 ns       636579
-  #BM_ChannelMix_9Point1Point6/19    1104.4723973028551 ns     1099.621290052968 ns       636532
-  #BM_ChannelMix_9Point1Point6/20    1110.8329695491907 ns     1105.448990324432 ns       644613
-  #BM_ChannelMix_9Point1Point6/21    51622.972821619114 ns     51378.92600612255 ns        13393
-  #BM_ChannelMix_9Point1Point6/22     6397.061115862641 ns    6370.5975651920635 ns       109906
-
+---------------------------------------------------------------------------------
+Benchmark                                       Time             CPU   Iterations
+---------------------------------------------------------------------------------
+BM_ChannelMix_Stereo/1                       1109 ns         1102 ns       473978 AUDIO_CHANNEL_OUT_MONO
+BM_ChannelMix_Stereo/4                       1136 ns         1130 ns       630913
+BM_ChannelMix_Stereo/3                        146 ns          145 ns      4862073 AUDIO_CHANNEL_OUT_STEREO
+BM_ChannelMix_Stereo/11                      2014 ns         2002 ns       351792 AUDIO_CHANNEL_OUT_2POINT1
+BM_ChannelMix_Stereo/786435                  2683 ns         2667 ns       265553 AUDIO_CHANNEL_OUT_2POINT0POINT2
+BM_ChannelMix_Stereo/51                       497 ns          495 ns      1416198 AUDIO_CHANNEL_OUT_QUAD
+BM_ChannelMix_Stereo/1539                     497 ns          494 ns      1416618 AUDIO_CHANNEL_OUT_QUAD_SIDE
+BM_ChannelMix_Stereo/263                     2692 ns         2678 ns       260412 AUDIO_CHANNEL_OUT_SURROUND
+BM_ChannelMix_Stereo/786443                  3289 ns         3271 ns       209790 AUDIO_CHANNEL_OUT_2POINT1POINT2
+BM_ChannelMix_Stereo/786439                  3290 ns         3272 ns       215525 AUDIO_CHANNEL_OUT_3POINT0POINT2
+BM_ChannelMix_Stereo/55                      3075 ns         3058 ns       228737 AUDIO_CHANNEL_OUT_PENTA
+BM_ChannelMix_Stereo/786447                  3836 ns         3814 ns       183381 AUDIO_CHANNEL_OUT_3POINT1POINT2
+BM_ChannelMix_Stereo/63                      1107 ns         1101 ns       635900 AUDIO_CHANNEL_OUT_5POINT1
+BM_ChannelMix_Stereo/1551                    1107 ns         1101 ns       635595 AUDIO_CHANNEL_OUT_5POINT1_SIDE
+BM_ChannelMix_Stereo/319                     3843 ns         3820 ns       179736 AUDIO_CHANNEL_OUT_6POINT1
+BM_ChannelMix_Stereo/786495                  1172 ns         1166 ns       600410 AUDIO_CHANNEL_OUT_5POINT1POINT2
+BM_ChannelMix_Stereo/1599                    1134 ns         1128 ns       620309 AUDIO_CHANNEL_OUT_7POINT1
+BM_ChannelMix_Stereo/184383                  1219 ns         1214 ns       576103 AUDIO_CHANNEL_OUT_5POINT1POINT4
+BM_ChannelMix_Stereo/788031                  1304 ns         1297 ns       539604 AUDIO_CHANNEL_OUT_7POINT1POINT2
+BM_ChannelMix_Stereo/185919                  1315 ns         1307 ns       535566 AUDIO_CHANNEL_OUT_7POINT1POINT4
+BM_ChannelMix_Stereo/7534087                 6500 ns         6463 ns       108332 AUDIO_CHANNEL_OUT_13POINT_360RA
+BM_ChannelMix_Stereo/51303999                1573 ns         1564 ns       447405 AUDIO_CHANNEL_OUT_9POINT1POINT6
+BM_ChannelMix_Stereo/16777215                4718 ns         4689 ns       148051 AUDIO_CHANNEL_OUT_22POINT2
+BM_ChannelMix_5Point1/1                      1692 ns         1684 ns       415462 AUDIO_CHANNEL_OUT_MONO
+BM_ChannelMix_5Point1/4                      1693 ns         1684 ns       415724
+BM_ChannelMix_5Point1/3                       540 ns          537 ns      1294186 AUDIO_CHANNEL_OUT_STEREO
+BM_ChannelMix_5Point1/11                     2595 ns         2580 ns       271784 AUDIO_CHANNEL_OUT_2POINT1
+BM_ChannelMix_5Point1/786435                 3145 ns         3126 ns       223938 AUDIO_CHANNEL_OUT_2POINT0POINT2
+BM_ChannelMix_5Point1/51                      881 ns          876 ns       798256 AUDIO_CHANNEL_OUT_QUAD
+BM_ChannelMix_5Point1/1539                    881 ns          876 ns       798450 AUDIO_CHANNEL_OUT_QUAD_SIDE
+BM_ChannelMix_5Point1/263                    3140 ns         3122 ns       223791 AUDIO_CHANNEL_OUT_SURROUND
+BM_ChannelMix_5Point1/786443                 3765 ns         3744 ns       187589 AUDIO_CHANNEL_OUT_2POINT1POINT2
+BM_ChannelMix_5Point1/786439                 3779 ns         3757 ns       186183 AUDIO_CHANNEL_OUT_3POINT0POINT2
+BM_ChannelMix_5Point1/55                     3789 ns         3767 ns       186086 AUDIO_CHANNEL_OUT_PENTA
+BM_ChannelMix_5Point1/786447                 4485 ns         4459 ns       157310 AUDIO_CHANNEL_OUT_3POINT1POINT2
+BM_ChannelMix_5Point1/63                      767 ns          762 ns       918109 AUDIO_CHANNEL_OUT_5POINT1
+BM_ChannelMix_5Point1/1551                    767 ns          762 ns       918127 AUDIO_CHANNEL_OUT_5POINT1_SIDE
+BM_ChannelMix_5Point1/319                    5026 ns         4998 ns       139543 AUDIO_CHANNEL_OUT_6POINT1
+BM_ChannelMix_5Point1/786495                  749 ns          745 ns       939194 AUDIO_CHANNEL_OUT_5POINT1POINT2
+BM_ChannelMix_5Point1/1599                    749 ns          745 ns       939185 AUDIO_CHANNEL_OUT_7POINT1
+BM_ChannelMix_5Point1/184383                  973 ns          968 ns       723283 AUDIO_CHANNEL_OUT_5POINT1POINT4
+BM_ChannelMix_5Point1/788031                 1032 ns         1026 ns       687759 AUDIO_CHANNEL_OUT_7POINT1POINT2
+BM_ChannelMix_5Point1/185919                 1123 ns         1117 ns       626459 AUDIO_CHANNEL_OUT_7POINT1POINT4
+BM_ChannelMix_5Point1/7534087                8843 ns         8792 ns        79646 AUDIO_CHANNEL_OUT_13POINT_360RA
+BM_ChannelMix_5Point1/51303999               1634 ns         1624 ns       430985 AUDIO_CHANNEL_OUT_9POINT1POINT6
+BM_ChannelMix_5Point1/16777215               3666 ns         3644 ns       192147 AUDIO_CHANNEL_OUT_22POINT2
+BM_ChannelMix_7Point1/1                      1542 ns         1533 ns       456718 AUDIO_CHANNEL_OUT_MONO
+BM_ChannelMix_7Point1/4                      1542 ns         1533 ns       456747
+BM_ChannelMix_7Point1/3                       752 ns          747 ns       916896 AUDIO_CHANNEL_OUT_STEREO
+BM_ChannelMix_7Point1/11                     2429 ns         2416 ns       289225 AUDIO_CHANNEL_OUT_2POINT1
+BM_ChannelMix_7Point1/786435                 3076 ns         3060 ns       228665 AUDIO_CHANNEL_OUT_2POINT0POINT2
+BM_ChannelMix_7Point1/51                      638 ns          634 ns      1115760 AUDIO_CHANNEL_OUT_QUAD
+BM_ChannelMix_7Point1/1539                   3108 ns         3092 ns       227440 AUDIO_CHANNEL_OUT_QUAD_SIDE
+BM_ChannelMix_7Point1/263                    3115 ns         3097 ns       225596 AUDIO_CHANNEL_OUT_SURROUND
+BM_ChannelMix_7Point1/786443                 3583 ns         3563 ns       196792 AUDIO_CHANNEL_OUT_2POINT1POINT2
+BM_ChannelMix_7Point1/786439                 3581 ns         3561 ns       196051 AUDIO_CHANNEL_OUT_3POINT0POINT2
+BM_ChannelMix_7Point1/55                     3601 ns         3581 ns       195736 AUDIO_CHANNEL_OUT_PENTA
+BM_ChannelMix_7Point1/786447                 4139 ns         4116 ns       169204 AUDIO_CHANNEL_OUT_3POINT1POINT2
+BM_ChannelMix_7Point1/63                      763 ns          759 ns       918342 AUDIO_CHANNEL_OUT_5POINT1
+BM_ChannelMix_7Point1/1551                   4111 ns         4094 ns       172532 AUDIO_CHANNEL_OUT_5POINT1_SIDE
+BM_ChannelMix_7Point1/319                    4794 ns         4751 ns       147086 AUDIO_CHANNEL_OUT_6POINT1
+BM_ChannelMix_7Point1/786495                  522 ns          520 ns      1359631 AUDIO_CHANNEL_OUT_5POINT1POINT2
+BM_ChannelMix_7Point1/1599                    509 ns          507 ns      1370331 AUDIO_CHANNEL_OUT_7POINT1
+BM_ChannelMix_7Point1/184383                  977 ns          972 ns       720339 AUDIO_CHANNEL_OUT_5POINT1POINT4
+BM_ChannelMix_7Point1/788031                  780 ns          776 ns       908123 AUDIO_CHANNEL_OUT_7POINT1POINT2
+BM_ChannelMix_7Point1/185919                  983 ns          978 ns       717760 AUDIO_CHANNEL_OUT_7POINT1POINT4
+BM_ChannelMix_7Point1/7534087                8703 ns         8655 ns        80882 AUDIO_CHANNEL_OUT_13POINT_360RA
+BM_ChannelMix_7Point1/51303999               1466 ns         1457 ns       485361 AUDIO_CHANNEL_OUT_9POINT1POINT6
+BM_ChannelMix_7Point1/16777215               3804 ns         3784 ns       185059 AUDIO_CHANNEL_OUT_22POINT2
+BM_ChannelMix_7Point1Point4/1                1694 ns         1686 ns       413554 AUDIO_CHANNEL_OUT_MONO
+BM_ChannelMix_7Point1Point4/4                1704 ns         1695 ns       408721
+BM_ChannelMix_7Point1Point4/3                1000 ns          994 ns       693385 AUDIO_CHANNEL_OUT_STEREO
+BM_ChannelMix_7Point1Point4/11               3183 ns         3164 ns       221238 AUDIO_CHANNEL_OUT_2POINT1
+BM_ChannelMix_7Point1Point4/786435           3973 ns         3952 ns       176909 AUDIO_CHANNEL_OUT_2POINT0POINT2
+BM_ChannelMix_7Point1Point4/51                959 ns          954 ns       734349 AUDIO_CHANNEL_OUT_QUAD
+BM_ChannelMix_7Point1Point4/1539             3969 ns         3949 ns       176992 AUDIO_CHANNEL_OUT_QUAD_SIDE
+BM_ChannelMix_7Point1Point4/263              4014 ns         3991 ns       177147 AUDIO_CHANNEL_OUT_SURROUND
+BM_ChannelMix_7Point1Point4/786443           4869 ns         4840 ns       144337 AUDIO_CHANNEL_OUT_2POINT1POINT2
+BM_ChannelMix_7Point1Point4/786439           4877 ns         4855 ns       144574 AUDIO_CHANNEL_OUT_3POINT0POINT2
+BM_ChannelMix_7Point1Point4/55               4868 ns         4839 ns       144391 AUDIO_CHANNEL_OUT_PENTA
+BM_ChannelMix_7Point1Point4/786447           5719 ns         5686 ns       120421 AUDIO_CHANNEL_OUT_3POINT1POINT2
+BM_ChannelMix_7Point1Point4/63                960 ns          954 ns       725982 AUDIO_CHANNEL_OUT_5POINT1
+BM_ChannelMix_7Point1Point4/1551             5692 ns         5659 ns       123652 AUDIO_CHANNEL_OUT_5POINT1_SIDE
+BM_ChannelMix_7Point1Point4/319              6506 ns         6473 ns       108145 AUDIO_CHANNEL_OUT_6POINT1
+BM_ChannelMix_7Point1Point4/786495            863 ns          858 ns       815896 AUDIO_CHANNEL_OUT_5POINT1POINT2
+BM_ChannelMix_7Point1Point4/1599              863 ns          858 ns       815168 AUDIO_CHANNEL_OUT_7POINT1
+BM_ChannelMix_7Point1Point4/184383            949 ns          944 ns       741735 AUDIO_CHANNEL_OUT_5POINT1POINT4
+BM_ChannelMix_7Point1Point4/788031            901 ns          897 ns       789516 AUDIO_CHANNEL_OUT_7POINT1POINT2
+BM_ChannelMix_7Point1Point4/185919            889 ns          883 ns       782244 AUDIO_CHANNEL_OUT_7POINT1POINT4
+BM_ChannelMix_7Point1Point4/7534087         11438 ns        11377 ns        61308 AUDIO_CHANNEL_OUT_13POINT_360RA
+BM_ChannelMix_7Point1Point4/51303999         1551 ns         1543 ns       454164 AUDIO_CHANNEL_OUT_9POINT1POINT6
+BM_ChannelMix_7Point1Point4/16777215         4105 ns         4083 ns       170799 AUDIO_CHANNEL_OUT_22POINT2
+BM_ChannelMix_9Point1Point6/1                2122 ns         2111 ns       333133 AUDIO_CHANNEL_OUT_MONO
+BM_ChannelMix_9Point1Point6/4                2130 ns         2121 ns       331614
+BM_ChannelMix_9Point1Point6/3                1192 ns         1186 ns       578754 AUDIO_CHANNEL_OUT_STEREO
+BM_ChannelMix_9Point1Point6/11               4073 ns         4053 ns       172734 AUDIO_CHANNEL_OUT_2POINT1
+BM_ChannelMix_9Point1Point6/786435           5111 ns         5084 ns       137855 AUDIO_CHANNEL_OUT_2POINT0POINT2
+BM_ChannelMix_9Point1Point6/51               1183 ns         1177 ns       594307 AUDIO_CHANNEL_OUT_QUAD
+BM_ChannelMix_9Point1Point6/1539             5108 ns         5081 ns       137850 AUDIO_CHANNEL_OUT_QUAD_SIDE
+BM_ChannelMix_9Point1Point6/263              5124 ns         5100 ns       137343 AUDIO_CHANNEL_OUT_SURROUND
+BM_ChannelMix_9Point1Point6/786443           6179 ns         6146 ns       113779 AUDIO_CHANNEL_OUT_2POINT1POINT2
+BM_ChannelMix_9Point1Point6/786439           6186 ns         6150 ns       113795 AUDIO_CHANNEL_OUT_3POINT0POINT2
+BM_ChannelMix_9Point1Point6/55               6188 ns         6152 ns       113710 AUDIO_CHANNEL_OUT_PENTA
+BM_ChannelMix_9Point1Point6/786447           7168 ns         7129 ns        98184 AUDIO_CHANNEL_OUT_3POINT1POINT2
+BM_ChannelMix_9Point1Point6/63               1183 ns         1177 ns       594815 AUDIO_CHANNEL_OUT_5POINT1
+BM_ChannelMix_9Point1Point6/1551             7175 ns         7131 ns        98092 AUDIO_CHANNEL_OUT_5POINT1_SIDE
+BM_ChannelMix_9Point1Point6/319              8286 ns         8236 ns        84933 AUDIO_CHANNEL_OUT_6POINT1
+BM_ChannelMix_9Point1Point6/786495           1534 ns         1525 ns       458541 AUDIO_CHANNEL_OUT_5POINT1POINT2
+BM_ChannelMix_9Point1Point6/1599              767 ns          763 ns       917681 AUDIO_CHANNEL_OUT_7POINT1
+BM_ChannelMix_9Point1Point6/184383           1151 ns         1144 ns       611700 AUDIO_CHANNEL_OUT_5POINT1POINT4
+BM_ChannelMix_9Point1Point6/788031           1151 ns         1144 ns       611211 AUDIO_CHANNEL_OUT_7POINT1POINT2
+BM_ChannelMix_9Point1Point6/185919           1151 ns         1144 ns       611846 AUDIO_CHANNEL_OUT_7POINT1POINT4
+BM_ChannelMix_9Point1Point6/7534087         14056 ns        13972 ns        50104 AUDIO_CHANNEL_OUT_13POINT_360RA
+BM_ChannelMix_9Point1Point6/51303999         1174 ns         1167 ns       602514 AUDIO_CHANNEL_OUT_9POINT1POINT6
+BM_ChannelMix_9Point1Point6/16777215         4344 ns         4327 ns       161287 AUDIO_CHANNEL_OUT_22POINT2
+BM_ChannelMix_Acn_Order1/1073741828           319 ns          318 ns      2110662 AUDIO_CHANNEL_ACN_ORDER_1
+BM_ChannelMix_Acn_Order1/1073741840          2063 ns         2051 ns       342074 AUDIO_CHANNEL_ACN_ORDER_3
+BM_ChannelMix_Acn_Order1/1073741888          2098 ns         2086 ns       337573 AUDIO_CHANNEL_ACN_ORDER_7
+BM_ChannelMix_Acn_Order1/1073742343          3267 ns         3248 ns       215286 AUDIO_CHANNEL_ACN_ORDER_3_HRZ
+BM_ChannelMix_Acn_Order1/1073742351          3310 ns         3292 ns       213045 AUDIO_CHANNEL_ACN_ORDER_7_HRZ
+BM_ChannelMix_Acn_Order3/1073741828          3654 ns         3633 ns       193016 AUDIO_CHANNEL_ACN_ORDER_1
+BM_ChannelMix_Acn_Order3/1073741840          1445 ns         1437 ns       488398 AUDIO_CHANNEL_ACN_ORDER_3
+BM_ChannelMix_Acn_Order3/1073741888          2436 ns         2424 ns       289529 AUDIO_CHANNEL_ACN_ORDER_7
+BM_ChannelMix_Acn_Order3/1073742343         10942 ns        10881 ns        62870 AUDIO_CHANNEL_ACN_ORDER_3_HRZ
+BM_ChannelMix_Acn_Order3/1073742351         10944 ns        10888 ns        64365 AUDIO_CHANNEL_ACN_ORDER_7_HRZ
+BM_ChannelMix_Acn_Order7/1073741828         10697 ns        10638 ns        65552 AUDIO_CHANNEL_ACN_ORDER_1
+BM_ChannelMix_Acn_Order7/1073741840          4187 ns         4165 ns       161558 AUDIO_CHANNEL_ACN_ORDER_3
+BM_ChannelMix_Acn_Order7/1073741888          6122 ns         6085 ns       116464 AUDIO_CHANNEL_ACN_ORDER_7
+BM_ChannelMix_Acn_Order7/1073742343         30961 ns        30662 ns        22720 AUDIO_CHANNEL_ACN_ORDER_3_HRZ
+BM_ChannelMix_Acn_Order7/1073742351         34796 ns        34600 ns        20255 AUDIO_CHANNEL_ACN_ORDER_7_HRZ
+BM_ChannelMix_Acn_Order3Hrz/1073741828       5192 ns         5164 ns       135289 AUDIO_CHANNEL_ACN_ORDER_1
+BM_ChannelMix_Acn_Order3Hrz/1073741840       5764 ns         5730 ns       121986 AUDIO_CHANNEL_ACN_ORDER_3
+BM_ChannelMix_Acn_Order3Hrz/1073741888       5909 ns         5876 ns       122215 AUDIO_CHANNEL_ACN_ORDER_7
+BM_ChannelMix_Acn_Order3Hrz/1073742343        571 ns          569 ns      1230611 AUDIO_CHANNEL_ACN_ORDER_3_HRZ
+BM_ChannelMix_Acn_Order3Hrz/1073742351       3259 ns         3240 ns       215576 AUDIO_CHANNEL_ACN_ORDER_7_HRZ
+BM_ChannelMix_Acn_Order7Hrz/1073741828       8459 ns         8412 ns        81665 AUDIO_CHANNEL_ACN_ORDER_1
+BM_ChannelMix_Acn_Order7Hrz/1073741840       9054 ns         9005 ns        77631 AUDIO_CHANNEL_ACN_ORDER_3
+BM_ChannelMix_Acn_Order7Hrz/1073741888      12011 ns        11941 ns        60464 AUDIO_CHANNEL_ACN_ORDER_7
+BM_ChannelMix_Acn_Order7Hrz/1073742343       4298 ns         4275 ns       163597 AUDIO_CHANNEL_ACN_ORDER_3_HRZ
+BM_ChannelMix_Acn_Order7Hrz/1073742351       1353 ns         1346 ns       526607 AUDIO_CHANNEL_ACN_ORDER_7_HRZ
 */
 
 template<audio_channel_mask_t OUTPUT_CHANNEL_MASK>
 static void BenchmarkChannelMix(benchmark::State& state) {
-    const audio_channel_mask_t channelMask = kChannelPositionMasks[state.range(0)];
+    const audio_channel_mask_t channelMask = static_cast<audio_channel_mask_t>(state.range(0));
     using namespace ::android::audio_utils::channels;
     ChannelMix<OUTPUT_CHANNEL_MASK> channelMix(channelMask);
     const size_t outChannels = audio_channel_count_from_out_mask(OUTPUT_CHANNEL_MASK);
@@ -202,7 +240,7 @@ static void BenchmarkChannelMix(benchmark::State& state) {
     }
 
     state.SetComplexityN(inChannels);
-    state.SetLabel(audio_channel_out_mask_to_string(channelMask));
+    state.SetLabel(channel_mask_to_string(channelMask));
 }
 
 static void BM_ChannelMix_Stereo(benchmark::State& state) {
@@ -225,20 +263,48 @@ static void BM_ChannelMix_9Point1Point6(benchmark::State& state) {
     BenchmarkChannelMix<AUDIO_CHANNEL_OUT_9POINT1POINT6>(state);
 }
 
-static void ChannelMixArgs(benchmark::internal::Benchmark* b) {
-    for (int i = 0; i < (int)std::size(kChannelPositionMasks); i++) {
-        b->Args({i});
+static void ChannelMixPositionArgs(benchmark::internal::Benchmark* b) {
+    for (auto mask : kChannelPositionMasks) {
+        b->Args({static_cast<int64_t>(mask)});
     }
 }
 
-BENCHMARK(BM_ChannelMix_Stereo)->Apply(ChannelMixArgs);
+static void ChannelMixAmbisonicsArgs(benchmark::internal::Benchmark* b) {
+    for (auto mask : kAmbisonicsChannelMasks) {
+        b->Args({static_cast<int64_t>(mask)});
+    }
+}
 
-BENCHMARK(BM_ChannelMix_5Point1)->Apply(ChannelMixArgs);
+BENCHMARK(BM_ChannelMix_Stereo)->Apply(ChannelMixPositionArgs);
 
-BENCHMARK(BM_ChannelMix_7Point1)->Apply(ChannelMixArgs);
+BENCHMARK(BM_ChannelMix_5Point1)->Apply(ChannelMixPositionArgs);
 
-BENCHMARK(BM_ChannelMix_7Point1Point4)->Apply(ChannelMixArgs);
+BENCHMARK(BM_ChannelMix_7Point1)->Apply(ChannelMixPositionArgs);
 
-BENCHMARK(BM_ChannelMix_9Point1Point6)->Apply(ChannelMixArgs);
+BENCHMARK(BM_ChannelMix_7Point1Point4)->Apply(ChannelMixPositionArgs);
+
+BENCHMARK(BM_ChannelMix_9Point1Point6)->Apply(ChannelMixPositionArgs);
+
+static void BM_ChannelMix_Acn_Order1(benchmark::State& state) {
+    BenchmarkChannelMix<AUDIO_CHANNEL_ACN_ORDER_1>(state);
+}
+static void BM_ChannelMix_Acn_Order3(benchmark::State& state) {
+    BenchmarkChannelMix<AUDIO_CHANNEL_ACN_ORDER_3>(state);
+}
+static void BM_ChannelMix_Acn_Order7(benchmark::State& state) {
+    BenchmarkChannelMix<AUDIO_CHANNEL_ACN_ORDER_7>(state);
+}
+static void BM_ChannelMix_Acn_Order3Hrz(benchmark::State& state) {
+    BenchmarkChannelMix<AUDIO_CHANNEL_ACN_ORDER_3_HRZ>(state);
+}
+static void BM_ChannelMix_Acn_Order7Hrz(benchmark::State& state) {
+    BenchmarkChannelMix<AUDIO_CHANNEL_ACN_ORDER_7_HRZ>(state);
+}
+
+BENCHMARK(BM_ChannelMix_Acn_Order1)->Apply(ChannelMixAmbisonicsArgs);
+BENCHMARK(BM_ChannelMix_Acn_Order3)->Apply(ChannelMixAmbisonicsArgs);
+BENCHMARK(BM_ChannelMix_Acn_Order7)->Apply(ChannelMixAmbisonicsArgs);
+BENCHMARK(BM_ChannelMix_Acn_Order3Hrz)->Apply(ChannelMixAmbisonicsArgs);
+BENCHMARK(BM_ChannelMix_Acn_Order7Hrz)->Apply(ChannelMixAmbisonicsArgs);
 
 BENCHMARK_MAIN();
