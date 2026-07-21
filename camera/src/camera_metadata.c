@@ -555,11 +555,10 @@ int validate_camera_metadata_structure(const camera_metadata_t *metadata,
             return CAMERA_METADATA_VALIDATION_ERROR;
         }
 
-        // TODO: fix vendor_tag_ops across processes so we don't need to special
-        //       case vendor-specific tags
         uint32_t tag_section = entry.tag >> 16;
         int tag_type = get_local_camera_metadata_tag_type(entry.tag, header);
-        if (tag_type != (int)entry.type && tag_section < VENDOR_SECTION) {
+        // Use vendor_tag_ops across processes when possible
+        if (tag_type != (int)entry.type && ((tag_section < VENDOR_SECTION) || (tag_type != -1))) {
             ALOGE("%s: Entry index %zu (0x%x) had tag type %d, but the type was %d",
                   __FUNCTION__, i, entry.tag, tag_type, entry.type);
             return CAMERA_METADATA_VALIDATION_ERROR;
