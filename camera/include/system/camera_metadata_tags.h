@@ -613,7 +613,7 @@ typedef enum camera_metadata_tag {
             ANDROID_EXTENSION_START,
     ANDROID_EXTENSION_CURRENT_TYPE,                   // int32        | fwk_java_public
     ANDROID_EXTENSION_NIGHT_MODE_INDICATOR,           // enum         | public       | HIDL v3.11
-    ANDROID_EXTENSION_SELFIE_SEGMENTATION_PATH_DATA,  // float[]      | fwk_only
+    ANDROID_EXTENSION_SUBJECT_SEGMENTATION_PATH_DATA, // float[]      | fwk_only
     ANDROID_EXTENSION_END,
 
     ANDROID_JPEGR_AVAILABLE_JPEG_R_STREAM_CONFIGURATIONS = 

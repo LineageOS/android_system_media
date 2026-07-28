@@ -1514,9 +1514,9 @@
             <li
             ><a href="#dynamic_android.extension.nightModeIndicator">android.extension.nightModeIndicator</a></li>
             <li
-            ><a href="#dynamic_android.extension.selfieSegmentationPathData">android.extension.selfieSegmentationPathData</a></li>
+            ><a href="#dynamic_android.extension.subjectSegmentationPathData">android.extension.subjectSegmentationPathData</a></li>
             <li
-            ><a href="#dynamic_android.extension.selfieSegmentationPath">android.extension.selfieSegmentationPath</a></li>
+            ><a href="#dynamic_android.extension.subjectSegmentationPath">android.extension.subjectSegmentationPath</a></li>
           </ul>
         </li>
       </ul> <!-- toc_section -->
@@ -42989,10 +42989,10 @@ ON_<wbr/>ALWAYS_<wbr/>FLASH,<wbr/> ON_<wbr/>AUTO_<wbr/>FLASH_<wbr/>REDEYE,<wbr/>
            <!-- end of entry -->
         
                 
-          <tr class="entry" id="dynamic_android.extension.selfieSegmentationPathData">
+          <tr class="entry" id="dynamic_android.extension.subjectSegmentationPathData">
             <td class="entry_name
              " rowspan="5">
-              android.<wbr/>extension.<wbr/>selfie<wbr/>Segmentation<wbr/>Path<wbr/>Data
+              android.<wbr/>extension.<wbr/>subject<wbr/>Segmentation<wbr/>Path<wbr/>Data
             </td>
             <td class="entry_type">
                 <span class="entry_type_name">float</span>
@@ -43011,7 +43011,7 @@ ON_<wbr/>ALWAYS_<wbr/>FLASH,<wbr/> ON_<wbr/>AUTO_<wbr/>FLASH_<wbr/>REDEYE,<wbr/>
             </td> <!-- entry_type -->
 
             <td class="entry_description">
-              <p>The raw float array representing the selfie segmentation path.<wbr/></p>
+              <p>The raw float array representing the subject segmentation path.<wbr/></p>
             </td>
 
             <td class="entry_units">
@@ -43035,7 +43035,7 @@ ON_<wbr/>ALWAYS_<wbr/>FLASH,<wbr/> ON_<wbr/>AUTO_<wbr/>FLASH_<wbr/>REDEYE,<wbr/>
             <td class="entry_details" colspan="6">
               <p>This tag contains the serialized path data populated by the camera HAL
 or the extension implementation.<wbr/> It is used to reconstruct the synthetic
-<a href="https://developer.android.com/reference/android/hardware/camera2/CaptureResult.html#EXTENSION_SELFIE_SEGMENTATION_PATH">Capture<wbr/>Result#EXTENSION_<wbr/>SELFIE_<wbr/>SEGMENTATION_<wbr/>PATH</a> key.<wbr/></p>
+<a href="https://developer.android.com/reference/android/hardware/camera2/CaptureResult.html#EXTENSION_SUBJECT_SEGMENTATION_PATH">Capture<wbr/>Result#EXTENSION_<wbr/>SUBJECT_<wbr/>SEGMENTATION_<wbr/>PATH</a> key.<wbr/></p>
             </td>
           </tr>
 
@@ -43073,10 +43073,10 @@ The end of the array indicates the end of the path.<wbr/></p>
            <!-- end of entry -->
         
                 
-          <tr class="entry" id="dynamic_android.extension.selfieSegmentationPath">
+          <tr class="entry" id="dynamic_android.extension.subjectSegmentationPath">
             <td class="entry_name
              " rowspan="3">
-              android.<wbr/>extension.<wbr/>selfie<wbr/>Segmentation<wbr/>Path
+              android.<wbr/>extension.<wbr/>subject<wbr/>Segmentation<wbr/>Path
             </td>
             <td class="entry_type">
                 <span class="entry_type_name">float</span>
@@ -43094,7 +43094,7 @@ The end of the array indicates the end of the path.<wbr/></p>
             <td class="entry_description">
               <p>Indicates the path of the persons in the image when the
 extension is
-<a href="https://developer.android.com/reference/android/hardware/camera2/CameraExtensionCharacteristics.html#EXTENSION_SELFIE_SEGMENTATION">Camera<wbr/>Extension<wbr/>Characteristics#EXTENSION_<wbr/>SELFIE_<wbr/>SEGMENTATION</a>.<wbr/></p>
+<a href="https://developer.android.com/reference/android/hardware/camera2/CameraExtensionCharacteristics.html#EXTENSION_SUBJECT_SEGMENTATION">Camera<wbr/>Extension<wbr/>Characteristics#EXTENSION_<wbr/>SUBJECT_<wbr/>SEGMENTATION</a>.<wbr/></p>
             </td>
 
             <td class="entry_units">
@@ -43125,9 +43125,9 @@ output.<wbr/></p>
 <p>This key is designed for green screen features during screen recording,<wbr/> where the user's
 front-facing camera feed is overlaid onto the other contents on the screen.<wbr/> This
 path can be used to perform hit-testing to determine if the user is interacting with
-the virtual objects on the screen or with the segmented selfie.<wbr/></p>
+the virtual objects on the screen or with the segmented subject.<wbr/></p>
 <p>This key must be available if the capture session is an
-<a href="https://developer.android.com/reference/android/hardware/camera2/CameraExtensionCharacteristics.html#EXTENSION_SELFIE_SEGMENTATION">Camera<wbr/>Extension<wbr/>Characteristics#EXTENSION_<wbr/>SELFIE_<wbr/>SEGMENTATION</a>
+<a href="https://developer.android.com/reference/android/hardware/camera2/CameraExtensionCharacteristics.html#EXTENSION_SUBJECT_SEGMENTATION">Camera<wbr/>Extension<wbr/>Characteristics#EXTENSION_<wbr/>SUBJECT_<wbr/>SEGMENTATION</a>
 extension session.<wbr/></p>
             </td>
           </tr>

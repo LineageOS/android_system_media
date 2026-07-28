@@ -15350,17 +15350,17 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
             ON_ALWAYS_FLASH, ON_AUTO_FLASH_REDEYE, or ON_EXTERNAL_FLASH.
           </details>
         </entry>
-        <entry name="selfieSegmentationPathData" type="float" visibility="fwk_only"
+        <entry name="subjectSegmentationPathData" type="float" visibility="fwk_only"
         container="array" aconfig_flag="extension_green_screen" hal_version="3.12">
           <array>
             <size>n</size>
           </array>
-          <description>The raw float array representing the selfie segmentation path.
+          <description>The raw float array representing the subject segmentation path.
           </description>
           <details>
             This tag contains the serialized path data populated by the camera HAL
             or the extension implementation. It is used to reconstruct the synthetic
-            {@link android.hardware.camera2.CaptureResult#EXTENSION_SELFIE_SEGMENTATION_PATH} key.
+            {@link android.hardware.camera2.CaptureResult#EXTENSION_SUBJECT_SEGMENTATION_PATH} key.
           </details>
           <hal_details>
             The path is represented as a flat float array as a sequence of segments.
@@ -15389,11 +15389,11 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
             The end of the array indicates the end of the path.
           </hal_details>
         </entry>
-        <entry name="selfieSegmentationPath" type="float" visibility="fwk_system_public"
+        <entry name="subjectSegmentationPath" type="float" visibility="fwk_system_public"
                synthetic="true" typedef="path" aconfig_flag="extension_green_screen" hal_version="3.12">
           <description>Indicates the path of the persons in the image when the
           extension is
-          {@link android.hardware.camera2.CameraExtensionCharacteristics#EXTENSION_SELFIE_SEGMENTATION}.
+          {@link android.hardware.camera2.CameraExtensionCharacteristics#EXTENSION_SUBJECT_SEGMENTATION}.
           </description>
           <details>
             The path segmentation is produced by the camera device, and
@@ -15407,10 +15407,10 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
             This key is designed for green screen features during screen recording, where the user's
             front-facing camera feed is overlaid onto the other contents on the screen. This
             path can be used to perform hit-testing to determine if the user is interacting with
-            the virtual objects on the screen or with the segmented selfie.
+            the virtual objects on the screen or with the segmented subject.
 
             This key must be available if the capture session is an
-            {@link android.hardware.camera2.CameraExtensionCharacteristics#EXTENSION_SELFIE_SEGMENTATION}
+            {@link android.hardware.camera2.CameraExtensionCharacteristics#EXTENSION_SUBJECT_SEGMENTATION}
             extension session.
           </details>
         </entry>
