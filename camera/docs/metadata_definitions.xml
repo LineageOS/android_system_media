@@ -15412,6 +15412,9 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
             This key must be available if the capture session is an
             {@link android.hardware.camera2.CameraExtensionCharacteristics#EXTENSION_SUBJECT_SEGMENTATION}
             extension session.
+
+            If no subject is detected in the frame, the path result
+            is expected to be present but empty.
           </details>
         </entry>
       </dynamic>
