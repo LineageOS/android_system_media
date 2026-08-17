@@ -13523,7 +13523,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
           </details>
         </entry>
         <entry name="deviceType" type="byte" visibility="public" enum="true" hwlevel="legacy"
-               aconfig_flag="camera_device_type_api" hal_version="3.12">
+               hal_version="3.12">
           <enum>
             <value>BUILT_IN
             <notes>
