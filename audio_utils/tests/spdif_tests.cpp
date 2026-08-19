@@ -306,3 +306,85 @@ TEST(audio_utils_spdif, ReadAfterResetEAC3)
         ASSERT_EQ(((i * 2) % 256) << 8 | ((i * 2 + 1) % 256), p[kNumExtractedEac3Bytes / 2 + i]);
     }
 }
+
+TEST(audio_utils_spdif, MultiFrameOobWrite)
+{
+    // Attacker's repeating pattern: Pd = 2, payload = 0x11 0x22
+    const uint8_t pattern[] = {
+        0x72, 0xf8, 0x1f, 0x4e, 0x15, 0x00, 0x02, 0x00, 0x11, 0x22
+    };
+    std::vector<uint8_t> inputData;
+    // Fill to ~24KB (burst buffer capacity)
+    for (size_t i = 0; i < 2400; ++i) {
+        inputData.insert(inputData.end(), std::begin(pattern), std::end(pattern));
+    }
+
+    MySPDIFDecoder decoder(AUDIO_FORMAT_E_AC3, std::move(inputData));
+
+    constexpr size_t kReadSize = 1920;
+    constexpr size_t kGuardSize = 1000;
+    std::vector<uint8_t> buffer(kReadSize + 2 * kGuardSize, 0x7f);
+
+    // Read into the middle, leaving guard zones at the start and end
+    uint8_t* targetBuffer = buffer.data() + kGuardSize;
+    ssize_t result = decoder.read(targetBuffer, kReadSize);
+
+    // Verify it read successfully
+    ASSERT_GT(result, 0);
+    ASSERT_LE(result, kReadSize);
+
+    // Verify guard zones are intact (no out-of-bounds writes occurred)
+    for (size_t i = 0; i < kGuardSize; ++i) {
+        ASSERT_EQ(0x7f, buffer[i]) << "OOB write occurred in head guard zone at index " << i;
+    }
+    for (size_t i = 0; i < kGuardSize; ++i) {
+        ASSERT_EQ(0x7f, buffer[kGuardSize + kReadSize + i])
+            << "OOB write occurred in tail guard zone at index " << i;
+    }
+
+    // Verify decoded payload matches expected pattern (0x22, 0x11...)
+    for (ssize_t i = 0; i < result; ++i) {
+        uint8_t expected = (i % 2 == 0) ? 0x22 : 0x11;
+        ASSERT_EQ(expected, targetBuffer[i])
+            << "Decoded payload mismatch at index " << i;
+    }
+}
+
+class TestDecoder : public SPDIFDecoder {
+ public:
+    TestDecoder(audio_format_t format, const std::vector<uint8_t>& input)
+     : SPDIFDecoder(format)
+     , mInput(input)
+     , mOffset(0) {
+    }
+
+    ssize_t readInput(void* buffer, size_t numBytes) override {
+        if (mOffset >= mInput.size()) {
+            return -1; // End of stream
+        }
+        size_t toRead = std::min(numBytes, mInput.size() - mOffset);
+        memcpy(buffer, mInput.data() + mOffset, toRead);
+        mOffset += toRead;
+        return toRead;
+    }
+ private:
+    const std::vector<uint8_t> mInput;
+    size_t mOffset;
+};
+
+TEST(audio_utils_spdif, DenialOfServicePdZero)
+{
+    // Malformed pattern: Pd = 0
+    const uint8_t pattern[] = {
+        0x72, 0xf8, 0x1f, 0x4e, 0x15, 0x00, 0x00, 0x00
+    };
+    std::vector<uint8_t> inputData(pattern, pattern + sizeof(pattern));
+
+    TestDecoder decoder(AUDIO_FORMAT_E_AC3, inputData);
+
+    std::vector<uint8_t> buffer(32, 0xff);
+    // Should return <= 0 (EOF or error) and not enter an infinite loop
+    ssize_t result = decoder.read(buffer.data(), buffer.size());
+    ASSERT_LE(result, 0);
+}
+

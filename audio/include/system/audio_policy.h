@@ -54,7 +54,6 @@ __BEGIN_DECLS
     V(AUDIO_POLICY_FORCE_ENCODED_SURROUND_ALWAYS)            \
     V(AUDIO_POLICY_FORCE_ENCODED_SURROUND_MANUAL)            \
     V(AUDIO_POLICY_FORCE_BT_BLE)                             \
-    /* TODO(b/517633395): Add ASHA force configuration to stable HAL definitions */ \
     V(AUDIO_POLICY_FORCE_BT_ASHA)
 
 typedef enum {
