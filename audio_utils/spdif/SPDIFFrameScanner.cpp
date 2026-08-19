@@ -26,6 +26,9 @@
 
 namespace android {
 
+// Defined in IEC61937-2
+constexpr uint8_t kSpdifDataTypePause = 3;
+
 // Burst Preamble defined in IEC61937-1
 const uint8_t SPDIFFrameScanner::kSyncBytes[] = {
     (kSpdifSync1 & 0x00ff), (kSpdifSync1 & 0xff00) >> 8,
@@ -68,6 +71,10 @@ bool SPDIFFrameScanner::parseHeader() {
     }
     mDataTypeInfo = (pc >> 8) & 0x1f;
     mFrameSizeBytes = pd / ((mDataType == kSpdifDataTypeAc3) ? 8 : 1);
+    if (mFrameSizeBytes == 0 && mDataType != kSpdifDataTypePause) {
+        ALOGW("SPDIFFrameScanner: invalid frame size 0 detected, aborting sync.");
+        return false;
+    }
     return true;
 }
 

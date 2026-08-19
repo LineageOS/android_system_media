@@ -91,7 +91,7 @@ ssize_t SPDIFDecoder::read(void *buffer, size_t numBytes) {
             }
         } else {
             // Read until we hit end of burst payload.
-            size_t bytesToRead = std::min(numBytes, mBurstDataBuffer.availableToRead());
+            size_t bytesToRead = std::min(numBytes - bytesRead, mBurstDataBuffer.availableToRead());
             // Only read as many as we need to finish the frame.
             if (bytesToRead > mPayloadBytesPending) {
                 bytesToRead = mPayloadBytesPending;
@@ -118,13 +118,11 @@ ssize_t SPDIFDecoder::read(void *buffer, size_t numBytes) {
                 bytesRead++;
             }
             // Read out last byte from partially filled short.
-            if (mPayloadBytesRead & 1) {
-                reinterpret_cast<uint8_t *>(buffer)[bytesRead] = pad >> 8;
+            if ((mPayloadBytesRead & 1) && actualBytesRead > 0) {
+                reinterpret_cast<uint8_t *>(buffer)[bytesRead - 1] = pad >> 8;
             }
 
-            buf += (bytesRead >> 1);
             mPayloadBytesPending -= actualBytesRead;
-            mPayloadBytesRead += actualBytesRead;
 
             // If we have read the entire payload, prepare to look for the next IEC61937 frame.
             if (mPayloadBytesPending == 0) {
