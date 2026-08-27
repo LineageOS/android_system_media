@@ -1,0 +1,133 @@
+{
+  "presubmit": [
+    {
+      "name": "audio_atomic_tests"
+    },
+    {
+      "name": "audio_balance_tests"
+    },
+    {
+      "name": "audio_biquad_filter_tests"
+    },
+    {
+      "name": "audio_channelmix_tests"
+    },
+    {
+      "name": "audio_channels_tests"
+    },
+    {
+      "name": "audio_circular_buffer_tests"
+    },
+    {
+      "name": "audio_commandthread_tests"
+    },
+    {
+      "name": "audio_deferredexecutor_tests"
+    },
+    {
+      "name": "audio_dsp_tests"
+    },
+    {
+      "name": "audio_errorlog_tests"
+    },
+    {
+      "name": "audio_fast_math_tests"
+    },
+    {
+      "name": "audio_fdtostring_tests"
+    },
+    {
+      "name": "audio_float_tests"
+    },
+    {
+      "name": "audio_format_tests"
+    },
+    {
+      "name": "audio_hal_smoothness_tests"
+    },
+    {
+      "name": "audio_intrinsic_tests"
+    },
+    {
+      "name": "audio_linkedhashmap_tests"
+    },
+    {
+      "name": "audio_logplot_tests"
+    },
+    {
+      "name": "audio_math_tests"
+    },
+    {
+      "name": "audio_mel_aggregator_tests"
+    },
+    {
+      "name": "audio_mel_processor_tests"
+    },
+    {
+      "name": "audio_metadata_tests"
+    },
+    {
+      "name": "audio_mutex_tests"
+    },
+    {
+      "name": "audio_nnapi_tests"
+    },
+    {
+      "name": "audio_power_tests"
+    },
+    {
+      "name": "audio_powerlog_tests"
+    },
+    {
+      "name": "audio_primitives_tests"
+    },
+    {
+      "name": "audio_property_tests"
+    },
+    {
+      "name": "audio_run_remote_tests"
+    },
+    {
+      "name": "audio_sample_tests"
+    },
+    {
+      "name": "audio_simplelog_tests"
+    },
+    {
+      "name": "audio_spatializer_utils_tests"
+    },
+    {
+      "name": "audio_spdif_tests"
+    },
+    {
+      "name": "audio_statistics_tests"
+    },
+    {
+      "name": "audio_string_tests"
+    },
+    {
+      "name": "audio_stringutils_tests"
+    },
+    {
+      "name": "audio_tflite_tests"
+    },
+    {
+      "name": "audio_thread_tests"
+    },
+    {
+      "name": "audio_time_tests"
+    },
+    {
+      "name": "audio_timerqueue_tests"
+    },
+    {
+      "name": "audio_timestampverifier_tests"
+    },
+    {
+      "name": "audio_trace_tests"
+    },
+    {
+      "name": "audio_variadic_tests"
+    }
+  ]
+}
