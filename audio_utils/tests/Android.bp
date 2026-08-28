@@ -12,6 +12,7 @@ package {
 cc_test {
     name: "audio_atomic_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
     srcs: [
         "audio_atomic_tests.cpp",
     ],
@@ -34,6 +35,7 @@ cc_test {
 cc_test {
     name: "audio_commandthread_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
     srcs: ["audio_commandthread_tests.cpp"],
     shared_libs: [
         "libbase",
@@ -57,6 +59,7 @@ cc_test {
 cc_test {
     name: "audio_deferredexecutor_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
     srcs: ["audio_deferredexecutor_tests.cpp"],
     shared_libs: [
         "libbase",
@@ -74,6 +77,7 @@ cc_test {
 cc_test {
     name: "audio_dsp_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
     srcs: ["audio_dsp_tests.cpp"],
     shared_libs: [
         "libbase",
@@ -92,6 +96,7 @@ cc_test {
 cc_test {
     name: "audio_float_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
     srcs: ["audio_float_tests.cpp"],
     shared_libs: [
         "libbase",
@@ -110,6 +115,7 @@ cc_test {
 cc_test {
     name: "audio_linkedhashmap_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
     srcs: ["audio_linkedhashmap_tests.cpp"],
     shared_libs: [
         "libbase",
@@ -127,6 +133,7 @@ cc_test {
 cc_defaults {
     name: "audio_math_test_defaults",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     srcs: [
         "audio_math_tests.cpp",
@@ -172,6 +179,7 @@ cc_test {
 cc_test {
     name: "audio_mutex_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     srcs: [
         "audio_mutex_tests.cpp",
@@ -195,6 +203,7 @@ cc_test {
 cc_test {
     name: "audio_property_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
     srcs: ["audio_property_tests.cpp"],
     shared_libs: [
         "libaudioutils",
@@ -213,6 +222,7 @@ cc_test {
 cc_test {
     name: "audio_stringutils_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     srcs: [
         "audio_stringutils_tests.cpp",
@@ -238,6 +248,7 @@ cc_test {
 
 cc_test {
     name: "audio_thread_tests",
+    test_suites: ["general-tests"],
 
     srcs: [
         "audio_thread_tests.cpp",
@@ -263,6 +274,7 @@ cc_test {
 
 cc_test {
     name: "audio_time_tests",
+    test_suites: ["general-tests"],
 
     srcs: [
         "audio_time_tests.cpp",
@@ -293,6 +305,7 @@ cc_test {
 cc_test {
     name: "audio_trace_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
     srcs: ["audio_trace_tests.cpp"],
     shared_libs: [
         "libbase",
@@ -310,6 +323,7 @@ cc_test {
 
 cc_test {
     name: "audio_nnapi_tests",
+    test_suites: ["general-tests"],
 
     srcs: [
         "audio_nnapi2_tests.cpp",
@@ -338,6 +352,7 @@ cc_test {
 
 cc_test {
     name: "audio_tflite_tests",
+    test_suites: ["general-tests"],
 
     srcs: [
         "audio_tflite_tests.cpp",
@@ -367,8 +382,9 @@ cc_test {
 }
 
 cc_test {
-    name: "balance_tests",
+    name: "audio_balance_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     srcs: [
         "balance_tests.cpp",
@@ -405,8 +421,9 @@ cc_binary {
 }
 
 cc_test {
-    name: "circular_buffer_tests",
+    name: "audio_circular_buffer_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     srcs: [
         "circular_buffer_tests.cpp",
@@ -424,8 +441,9 @@ cc_test {
 }
 
 cc_test {
-    name: "mel_aggregator_tests",
+    name: "audio_mel_aggregator_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     srcs: [
         "mel_aggregator_tests.cpp",
@@ -450,8 +468,9 @@ cc_test {
 }
 
 cc_test {
-    name: "mel_processor_tests",
+    name: "audio_mel_processor_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     srcs: [
         "mel_processor_tests.cpp",
@@ -476,8 +495,9 @@ cc_test {
 }
 
 cc_test {
-    name: "biquad_filter_tests",
+    name: "audio_biquad_filter_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     srcs: [
         "biquad_filter_tests.cpp",
@@ -499,8 +519,9 @@ cc_test {
 }
 
 cc_test {
-    name: "channelmix_tests",
+    name: "audio_channelmix_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "libcutils",
@@ -520,8 +541,9 @@ cc_test {
 }
 
 cc_test {
-    name: "fdtostring_tests",
+    name: "audio_fdtostring_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "libaudioutils",
@@ -538,8 +560,9 @@ cc_test {
 }
 
 cc_test {
-    name: "hal_smoothness_tests",
+    name: "audio_hal_smoothness_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     srcs: [
         "hal_smoothness_tests.cpp",
@@ -558,8 +581,9 @@ cc_test {
 }
 
 cc_test {
-    name: "intrinsic_tests",
+    name: "audio_intrinsic_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     srcs: [
         "intrinsic_tests.cpp",
@@ -577,8 +601,9 @@ cc_test {
 }
 
 cc_test {
-    name: "primitives_tests",
+    name: "audio_primitives_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "libcutils",
@@ -655,8 +680,9 @@ cc_binary_host {
 }
 
 cc_test {
-    name: "power_tests",
+    name: "audio_power_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "libcutils",
@@ -679,8 +705,9 @@ cc_test {
 }
 
 cc_test {
-    name: "run_remote_tests",
+    name: "audio_run_remote_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "libcutils",
@@ -700,8 +727,9 @@ cc_test {
 }
 
 cc_test {
-    name: "errorlog_tests",
+    name: "audio_errorlog_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "libcutils",
@@ -724,8 +752,9 @@ cc_test {
 }
 
 cc_test {
-    name: "metadata_tests",
+    name: "audio_metadata_tests",
     host_supported: false,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "libcutils",
@@ -760,8 +789,9 @@ cc_binary {
 }
 
 cc_test {
-    name: "powerlog_tests",
+    name: "audio_powerlog_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "libcutils",
@@ -784,8 +814,9 @@ cc_test {
 }
 
 cc_test {
-    name: "simplelog_tests",
+    name: "audio_simplelog_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "libcutils",
@@ -808,8 +839,9 @@ cc_test {
 }
 
 cc_test {
-    name: "channels_tests",
+    name: "audio_channels_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "libcutils",
@@ -831,8 +863,9 @@ cc_test {
 }
 
 cc_test {
-    name: "string_tests",
+    name: "audio_string_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: ["libaudioutils"],
     srcs: ["string_tests.cpp"],
@@ -848,8 +881,9 @@ cc_test {
 }
 
 cc_test {
-    name: "format_tests",
+    name: "audio_format_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "liblog",
@@ -870,8 +904,9 @@ cc_test {
 }
 
 cc_test {
-    name: "statistics_tests",
+    name: "audio_statistics_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     header_libs: ["libaudioutils_headers"],
     srcs: ["statistics_tests.cpp"],
@@ -883,8 +918,9 @@ cc_test {
 }
 
 cc_test {
-    name: "timestampverifier_tests",
+    name: "audio_timestampverifier_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     header_libs: ["libaudioutils_headers"],
     srcs: ["timestampverifier_tests.cpp"],
@@ -896,8 +932,9 @@ cc_test {
 }
 
 cc_test {
-    name: "variadic_tests",
+    name: "audio_variadic_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: ["libaudioutils"],
     srcs: ["variadic_tests.cpp"],
@@ -909,8 +946,9 @@ cc_test {
 }
 
 cc_test {
-    name: "logplot_tests",
+    name: "audio_logplot_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "libcutils",
@@ -932,8 +970,9 @@ cc_test {
 }
 
 cc_test {
-    name: "sample_tests",
+    name: "audio_sample_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "libcutils",
@@ -955,8 +994,9 @@ cc_test {
 }
 
 cc_test {
-    name: "spatializer_utils_tests",
+    name: "audio_spatializer_utils_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "libaudioutils",
@@ -971,8 +1011,9 @@ cc_test {
 }
 
 cc_test {
-    name: "spdif_tests",
+    name: "audio_spdif_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
 
     shared_libs: [
         "libaudiospdif",
@@ -988,8 +1029,9 @@ cc_test {
 }
 
 cc_test {
-    name: "timerqueue_tests",
+    name: "audio_timerqueue_tests",
     host_supported: true,
+    test_suites: ["general-tests"],
     srcs: [
         "timerqueue_tests.cpp",
     ],
