@@ -27,6 +27,15 @@ static constexpr audio_channel_mask_t kOutputChannelMasks[] = {
     AUDIO_CHANNEL_OUT_9POINT1POINT6,
 };
 
+static constexpr audio_channel_mask_t kAcnChannelMasks[] = {
+    AUDIO_CHANNEL_ACN_ORDER_0,
+    AUDIO_CHANNEL_ACN_ORDER_1,
+    AUDIO_CHANNEL_ACN_ORDER_2,
+    AUDIO_CHANNEL_ACN_ORDER_3,
+    AUDIO_CHANNEL_ACN_ORDER_1_HRZ,
+    AUDIO_CHANNEL_ACN_ORDER_2_HRZ,
+};
+
 static constexpr audio_channel_mask_t kInputChannelMasks[] = {
     AUDIO_CHANNEL_OUT_FRONT_LEFT, // Legacy: the ChannelMix effect treats MONO as FRONT_LEFT only.
                                   // The AudioMixer interprets MONO as a special case requiring
@@ -119,6 +128,14 @@ constexpr inline float kScaleFromChannelIdxRight[] = {
     0.f,       // AUDIO_CHANNEL_OUT_FRONT_WIDE_LEFT       = 0x1000000u,
     M_SQRT1_2, // AUDIO_CHANNEL_OUT_FRONT_WIDE_RIGHT      = 0x2000000u,
 };
+
+const char* acn_channel_mask_to_string(audio_channel_mask_t mask) {
+    if (audio_channel_mask_get_representation(mask) == AUDIO_CHANNEL_REPRESENTATION_ACN) {
+        return audio_channel_acn_mask_to_string(mask);
+    } else {
+        return audio_channel_out_mask_to_string(mask);
+    }
+}
 
 // Our near expectation is 16x the bit that doesn't fit the mantissa.
 // this works so long as we add values close in exponent with each other
@@ -356,7 +373,7 @@ INSTANTIATE_TEST_SUITE_P(
 
 // --------------------------------------------------------------------------------------
 
-using ChannelMixIdentityParam = std::tuple<int /* channel mask */, bool /* accumulate */>;
+using ChannelMixIdentityParam = std::tuple<audio_channel_mask_t, bool /* accumulate */>;
 
 enum {
     IDENTITY_CHANNEL_MASK_POSITION = 0,
@@ -403,23 +420,37 @@ public:
 // up the ChannelMix object when the channel mask differs.
 
 TEST_P(ChannelMixIdentityTest, identity) {
-    testIdentity(kOutputChannelMasks[std::get<IDENTITY_CHANNEL_MASK_POSITION>(GetParam())],
+    testIdentity(std::get<IDENTITY_CHANNEL_MASK_POSITION>(GetParam()),
             std::get<IDENTITY_ACCUMULATE_POSITION>(GetParam()));
 }
 
 INSTANTIATE_TEST_SUITE_P(
         ChannelMixIdentityTestAll, ChannelMixIdentityTest,
         ::testing::Combine(
-            ::testing::Range(0, (int)std::size(kOutputChannelMasks)),
+            ::testing::ValuesIn(kOutputChannelMasks),
             ::testing::Bool() // accumulate off, on
         ),
         [](const testing::TestParamInfo<ChannelMixIdentityTest::ParamType>& info) {
-            const int index = std::get<IDENTITY_CHANNEL_MASK_POSITION>(info.param);
-            const audio_channel_mask_t channelMask = kOutputChannelMasks[index];
+            const audio_channel_mask_t channelMask =
+                    std::get<IDENTITY_CHANNEL_MASK_POSITION>(info.param);
             const std::string name =
-                    std::string(audio_channel_out_mask_to_string(channelMask)) +
-                    kName1[std::get<IDENTITY_ACCUMULATE_POSITION>(info.param)] +
-                    std::to_string(index);
+                    std::string(acn_channel_mask_to_string(channelMask)) +
+                    kName1[std::get<IDENTITY_ACCUMULATE_POSITION>(info.param)];
+            return name;
+        });
+
+INSTANTIATE_TEST_SUITE_P(
+        ChannelMixIdentityAcnTestAll, ChannelMixIdentityTest,
+        ::testing::Combine(
+            ::testing::ValuesIn(kAcnChannelMasks),
+            ::testing::Bool() // accumulate off, on
+        ),
+        [](const testing::TestParamInfo<ChannelMixIdentityTest::ParamType>& info) {
+            const audio_channel_mask_t channelMask =
+                    std::get<IDENTITY_CHANNEL_MASK_POSITION>(info.param);
+            const std::string name =
+                    std::string(acn_channel_mask_to_string(channelMask)) +
+                    kName1[std::get<IDENTITY_ACCUMULATE_POSITION>(info.param)];
             return name;
         });
 
@@ -433,4 +464,416 @@ TEST(channelmix, input_channel_mask) {
     ASSERT_EQ(AUDIO_CHANNEL_NONE, channelMix.getInputChannelMask());
     ASSERT_TRUE(channelMix.setInputChannelMask(AUDIO_CHANNEL_OUT_STEREO));
     ASSERT_EQ(AUDIO_CHANNEL_OUT_STEREO, channelMix.getInputChannelMask());
+}
+
+TEST(ChannelMixAcnTest, Upmix) {
+    using namespace ::android::audio_utils::channels;
+    auto remix = IChannelMix::create(AUDIO_CHANNEL_ACN_ORDER_2); // 9 channels
+    ASSERT_NE(nullptr, remix);
+
+    const size_t frames = 10;
+    const size_t inChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_1);
+    const size_t outChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_2);
+
+    std::vector<float> input(frames * inChannels);
+    for (size_t i = 0; i < input.size(); ++i) {
+        input[i] = (float)i / input.size(); // values in [0, 1)
+    }
+    std::vector<float> output(frames * outChannels, -1.f);
+
+    ASSERT_TRUE(remix->process(input.data(), output.data(), frames,
+                    false /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_1));
+
+    for (size_t f = 0; f < frames; ++f) {
+        for (size_t c = 0; c < outChannels; ++c) {
+            float expected = 0.f;
+            if (c < inChannels) {
+                expected = input[f * inChannels + c];
+            }
+            EXPECT_FLOAT_EQ(expected, output[f * outChannels + c]);
+        }
+    }
+}
+
+TEST(ChannelMixAcnTest, Downmix) {
+    using namespace ::android::audio_utils::channels;
+    auto remix = IChannelMix::create(AUDIO_CHANNEL_ACN_ORDER_1); // 4 channels
+    ASSERT_NE(nullptr, remix);
+
+    const size_t frames = 10;
+    const size_t inChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_2);
+    const size_t outChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_1);
+
+    std::vector<float> input(frames * inChannels);
+    for (size_t i = 0; i < input.size(); ++i) {
+        input[i] = (float)i / input.size();
+    }
+    std::vector<float> output(frames * outChannels, -1.f);
+
+    ASSERT_TRUE(remix->process(input.data(), output.data(), frames,
+                    false /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_2));
+
+    for (size_t f = 0; f < frames; ++f) {
+        for (size_t c = 0; c < outChannels; ++c) {
+            float expected = input[f * inChannels + c];
+            EXPECT_FLOAT_EQ(expected, output[f * outChannels + c]);
+        }
+    }
+}
+
+TEST(ChannelMixAcnTest, UpmixAccumulate) {
+    using namespace ::android::audio_utils::channels;
+    auto remix = IChannelMix::create(AUDIO_CHANNEL_ACN_ORDER_2); // 9 channels
+    ASSERT_NE(nullptr, remix);
+
+    const size_t frames = 10;
+    const size_t inChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_1);
+    const size_t outChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_2);
+
+    std::vector<float> input(frames * inChannels);
+    for (size_t i = 0; i < input.size(); ++i) {
+        input[i] = 0.1f;
+    }
+    std::vector<float> output(frames * outChannels, 0.5f);
+
+    ASSERT_TRUE(remix->process(input.data(), output.data(), frames,
+                    true /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_1));
+
+    for (size_t f = 0; f < frames; ++f) {
+        for (size_t c = 0; c < outChannels; ++c) {
+            float expected = 0.5f;
+            if (c < inChannels) {
+                expected = 0.5f + 0.1f;
+            }
+            EXPECT_FLOAT_EQ(expected, output[f * outChannels + c]);
+        }
+    }
+}
+
+TEST(ChannelMixAcnTest, Clamping) {
+    using namespace ::android::audio_utils::channels;
+    auto remix = IChannelMix::create(AUDIO_CHANNEL_ACN_ORDER_1);
+    ASSERT_NE(nullptr, remix);
+
+    const size_t frames = 1;
+    const size_t channels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_1);
+
+    std::vector<float> input(frames * channels, 2.0f);
+    std::vector<float> output(frames * channels, 0.f);
+
+    ASSERT_TRUE(remix->process(input.data(), output.data(), frames,
+                    false /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_1));
+
+    for (size_t i = 0; i < channels; ++i) {
+        EXPECT_FLOAT_EQ(M_SQRT2, output[i]);
+    }
+}
+
+// Test mixing from Full Sphere Order 2 (9 channels) to Horizontal Order 2 (5 channels).
+// Input channels are initialized with distinct values (0.1, 0.2, ... 0.9) representing
+// their 1-based channel index to track mapping.
+// According to the horizontal layout description in AudioChannelLayout.aidl:
+//   Full Sphere Order 2: [ (0,0), (1,-1), (1,0), (1,1), (2,-2), (2,-1), (2,0), (2,1), (2,2) ]
+//   Indices:              0      1       2      3      4       5       6      7      8
+//   HRZ Order 2:         [ (0,0), (1,-1),        (1,1), (2,-2),                      (2,2) ]
+//   Expected Output:     [  in[0], in[1],        in[3],  in[4],                      in[8] ]
+//   Expected Values:     [  0.1,   0.2,          0.4,    0.5,                        0.9   ]
+// Non-horizontal channels (indices 2, 5, 6, 7) are dropped.
+TEST(ChannelMixAcnTest, FullToHrz) {
+    using namespace ::android::audio_utils::channels;
+    auto remix = IChannelMix::create(AUDIO_CHANNEL_ACN_ORDER_2_HRZ);
+    ASSERT_NE(nullptr, remix);
+
+    const size_t frames = 1;
+    const size_t inChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_2);
+    const size_t outChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_2_HRZ);
+
+    std::vector<float> input(inChannels);
+    for (size_t i = 0; i < input.size(); ++i) {
+        input[i] = (i + 1) * 0.1f;
+    }
+    std::vector<float> output(outChannels, -1.f);
+
+    ASSERT_TRUE(remix->process(input.data(), output.data(), frames,
+                    false /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_2));
+
+    EXPECT_FLOAT_EQ(0.1f, output[0]);
+    EXPECT_FLOAT_EQ(0.2f, output[1]);
+    EXPECT_FLOAT_EQ(0.4f, output[2]);
+    EXPECT_FLOAT_EQ(0.5f, output[3]);
+    EXPECT_FLOAT_EQ(0.9f, output[4]);
+}
+
+// Test mixing from Horizontal Order 2 (5 channels) to Full Sphere Order 2 (9 channels).
+// Input channels:  HRZ Order 2 [ (0,0), (1,-1), (1,1), (2,-2), (2,2) ]
+// Indices:                       0      1       2      3       4
+// Output channels: Full Sphere Order 2
+// Expected Output mapping (referring to AudioChannelLayout.aidl):
+//   out[0] ((0,0))  -> in[0] (0.1)
+//   out[1] ((1,-1)) -> in[1] (0.2)
+//   out[2] ((1,0))  -> 0.0 (not present in HRZ)
+//   out[3] ((1,1))  -> in[2] (0.3)
+//   out[4] ((2,-2)) -> in[3] (0.4)
+//   out[5] ((2,-1)) -> 0.0 (not present in HRZ)
+//   out[6] ((2,0))  -> 0.0 (not present in HRZ)
+//   out[7] ((2,1))  -> 0.0 (not present in HRZ)
+//   out[8] ((2,2))  -> in[4] (0.5)
+TEST(ChannelMixAcnTest, HrzToFull) {
+    using namespace ::android::audio_utils::channels;
+    auto remix = IChannelMix::create(AUDIO_CHANNEL_ACN_ORDER_2);
+    ASSERT_NE(nullptr, remix);
+
+    const size_t frames = 1;
+    const size_t inChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_2_HRZ);
+    const size_t outChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_2);
+
+    std::vector<float> input(inChannels);
+    for (size_t i = 0; i < input.size(); ++i) {
+        input[i] = (i + 1) * 0.1f;
+    }
+    std::vector<float> output(outChannels, -1.f);
+
+    ASSERT_TRUE(remix->process(input.data(), output.data(), frames,
+                    false /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_2_HRZ));
+
+    EXPECT_FLOAT_EQ(0.1f, output[0]);
+    EXPECT_FLOAT_EQ(0.2f, output[1]);
+    EXPECT_FLOAT_EQ(0.0f, output[2]);
+    EXPECT_FLOAT_EQ(0.3f, output[3]);
+    EXPECT_FLOAT_EQ(0.4f, output[4]);
+    EXPECT_FLOAT_EQ(0.0f, output[5]);
+    EXPECT_FLOAT_EQ(0.0f, output[6]);
+    EXPECT_FLOAT_EQ(0.0f, output[7]);
+    EXPECT_FLOAT_EQ(0.5f, output[8]);
+}
+
+// Test mixing from Full Sphere Order 1 (4 channels) to Horizontal Order 2 (5 channels).
+// This is an upmix in order (1 -> 2) but conversion from Full to HRZ.
+// Input channels:  Full Order 1 [ (0,0), (1,-1), (1,0), (1,1) ]
+// Indices:                       0      1       2      3
+// Output channels: HRZ Order 2  [ (0,0), (1,-1), (1,1), (2,-2), (2,2) ]
+// Expected Output mapping (referring to AudioChannelLayout.aidl):
+//   out[0] ((0,0))  -> in[0] (0.1)
+//   out[1] ((1,-1)) -> in[1] (0.2)
+//   out[2] ((1,1))  -> in[3] (0.4)
+//   out[3] ((2,-2)) -> 0.0 (not present in input order 1)
+//   out[4] ((2,2))  -> 0.0 (not present in input order 1)
+// Input non-horizontal channel (1,0) (index 2) is dropped.
+TEST(ChannelMixAcnTest, FullToHrzUpmix) {
+    using namespace ::android::audio_utils::channels;
+    auto remix = IChannelMix::create(AUDIO_CHANNEL_ACN_ORDER_2_HRZ);
+    ASSERT_NE(nullptr, remix);
+
+    const size_t frames = 1;
+    const size_t inChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_1);
+    const size_t outChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_2_HRZ);
+
+    std::vector<float> input(inChannels);
+    for (size_t i = 0; i < input.size(); ++i) {
+        input[i] = (i + 1) * 0.1f;
+    }
+    std::vector<float> output(outChannels, -1.f);
+
+    ASSERT_TRUE(remix->process(input.data(), output.data(), frames,
+                    false /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_1));
+
+    EXPECT_FLOAT_EQ(0.1f, output[0]);
+    EXPECT_FLOAT_EQ(0.2f, output[1]);
+    EXPECT_FLOAT_EQ(0.4f, output[2]);
+    EXPECT_FLOAT_EQ(0.0f, output[3]);
+    EXPECT_FLOAT_EQ(0.0f, output[4]);
+}
+
+// Test mixing from Horizontal Order 2 (5 channels) to Full Sphere Order 1 (4 channels).
+// This is a downmix in order (2 -> 1) and conversion from HRZ to Full.
+// Input channels:  HRZ Order 2  [ (0,0), (1,-1), (1,1), (2,-2), (2,2) ]
+// Indices:                       0      1       2      3       4
+// Output channels: Full Order 1 [ (0,0), (1,-1), (1,0), (1,1) ]
+// Expected Output mapping (referring to AudioChannelLayout.aidl):
+//   out[0] ((0,0))  -> in[0] (0.1)
+//   out[1] ((1,-1)) -> in[1] (0.2)
+//   out[2] ((1,0))  -> 0.0 (not present in HRZ)
+//   out[3] ((1,1))  -> in[2] (0.3)
+// Input order 2 channels (2,-2) (index 3) and (2,2) (index 4) are dropped.
+TEST(ChannelMixAcnTest, HrzToFullDownmix) {
+    using namespace ::android::audio_utils::channels;
+    auto remix = IChannelMix::create(AUDIO_CHANNEL_ACN_ORDER_1);
+    ASSERT_NE(nullptr, remix);
+
+    const size_t frames = 1;
+    const size_t inChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_2_HRZ);
+    const size_t outChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_1);
+
+    std::vector<float> input(inChannels);
+    for (size_t i = 0; i < input.size(); ++i) {
+        input[i] = (i + 1) * 0.1f;
+    }
+    std::vector<float> output(outChannels, -1.f);
+
+    ASSERT_TRUE(remix->process(input.data(), output.data(), frames,
+                    false /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_2_HRZ));
+
+    EXPECT_FLOAT_EQ(0.1f, output[0]);
+    EXPECT_FLOAT_EQ(0.2f, output[1]);
+    EXPECT_FLOAT_EQ(0.0f, output[2]);
+    EXPECT_FLOAT_EQ(0.3f, output[3]);
+}
+
+TEST(ChannelMixAcnTest, InPlaceUpmix) {
+    using namespace ::android::audio_utils::channels;
+    auto remix = IChannelMix::create(AUDIO_CHANNEL_ACN_ORDER_2); // 9 channels
+    ASSERT_NE(nullptr, remix);
+
+    const size_t frames = 10;
+    // inChannels: 4 channels
+    const size_t inChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_1);
+    // outChannels: 9 channels
+    const size_t outChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_2);
+
+    std::vector<float> buffer(frames * outChannels, -1.f);
+    // Initialize input data contiguously at the start of the buffer
+    for (size_t i = 0; i < frames * inChannels; ++i) {
+        buffer[i] = (float)i / (frames * inChannels); // values in [0, 1)
+    }
+
+    // Capture expected output by running non-in-place first (using a copy of input)
+    std::vector<float> inputCopy(buffer.begin(), buffer.begin() + frames * inChannels);
+    std::vector<float> expectedOutput(frames * outChannels, -2.f);
+    ASSERT_TRUE(remix->process(inputCopy.data(), expectedOutput.data(), frames,
+                    false /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_1));
+
+    // Run in-place
+    ASSERT_TRUE(remix->process(buffer.data(), buffer.data(), frames,
+                    false /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_1));
+
+    // Verify
+    for (size_t i = 0; i < frames * outChannels; ++i) {
+        EXPECT_FLOAT_EQ(expectedOutput[i], buffer[i]) << "at index " << i;
+    }
+}
+
+TEST(ChannelMixAcnTest, InPlaceDownmix) {
+    using namespace ::android::audio_utils::channels;
+    auto remix = IChannelMix::create(AUDIO_CHANNEL_ACN_ORDER_1); // 4 channels
+    ASSERT_NE(nullptr, remix);
+
+    const size_t frames = 10;
+    // inChannels: 9 channels
+    const size_t inChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_2);
+    // outChannels: 4 channels
+    const size_t outChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_1);
+
+    std::vector<float> buffer(frames * inChannels);
+    for (size_t i = 0; i < buffer.size(); ++i) {
+        buffer[i] = (float)i / buffer.size();
+    }
+
+    // Capture expected output
+    std::vector<float> expectedOutput(frames * outChannels, -2.f);
+    ASSERT_TRUE(remix->process(buffer.data(), expectedOutput.data(), frames,
+                    false /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_2));
+
+    // Run in-place
+    ASSERT_TRUE(remix->process(buffer.data(), buffer.data(), frames,
+                    false /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_2));
+
+    // Verify
+    for (size_t i = 0; i < frames * outChannels; ++i) {
+        EXPECT_FLOAT_EQ(expectedOutput[i], buffer[i]) << "at index " << i;
+    }
+}
+
+TEST(ChannelMixAcnTest, InPlaceUpmixAccumulate) {
+    using namespace ::android::audio_utils::channels;
+    auto remix = IChannelMix::create(AUDIO_CHANNEL_ACN_ORDER_2); // 9 channels
+    ASSERT_NE(nullptr, remix);
+
+    const size_t frames = 10;
+    // inChannels: 4 channels
+    const size_t inChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_1);
+    // outChannels: 9 channels
+    const size_t outChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_2);
+
+    std::vector<float> buffer(frames * outChannels, 0.5f); // Initialize with destination data D
+    // Overwrite the first frames * inChannels with input data I
+    for (size_t i = 0; i < frames * inChannels; ++i) {
+        buffer[i] = (float)i / (frames * inChannels) * 0.1f; // values in [0, 0.1) to avoid clamping
+    }
+
+    // Capture expected output (non-in-place with same initial dest buffer state)
+    std::vector<float> inputCopy(buffer.begin(), buffer.begin() + frames * inChannels);
+    std::vector<float> expectedOutput(buffer); // start with same initial state
+    ASSERT_TRUE(remix->process(inputCopy.data(), expectedOutput.data(), frames,
+                    true /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_1));
+
+    // Run in-place
+    ASSERT_TRUE(remix->process(buffer.data(), buffer.data(), frames,
+                    true /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_1));
+
+    // Verify
+    for (size_t i = 0; i < frames * outChannels; ++i) {
+        EXPECT_FLOAT_EQ(expectedOutput[i], buffer[i]) << "at index " << i;
+    }
+}
+
+TEST(ChannelMixAcnTest, InPlaceDownmixAccumulate) {
+    using namespace ::android::audio_utils::channels;
+    auto remix = IChannelMix::create(AUDIO_CHANNEL_ACN_ORDER_1); // 4 channels
+    ASSERT_NE(nullptr, remix);
+
+    const size_t frames = 10;
+    // inChannels: 9 channels
+    const size_t inChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_2);
+    // outChannels: 4 channels
+    const size_t outChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_1);
+
+    std::vector<float> buffer(frames * inChannels);
+    for (size_t i = 0; i < buffer.size(); ++i) {
+        buffer[i] = (float)i / buffer.size() * 0.1f; // small values
+    }
+
+    // Capture expected output (destination initialized with I)
+    std::vector<float> expectedOutput(buffer.begin(), buffer.begin() + frames * outChannels);
+    ASSERT_TRUE(remix->process(buffer.data(), expectedOutput.data(), frames,
+                    true /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_2));
+
+    // Run in-place
+    ASSERT_TRUE(remix->process(buffer.data(), buffer.data(), frames,
+                    true /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_2));
+
+    // Verify
+    for (size_t i = 0; i < frames * outChannels; ++i) {
+        EXPECT_FLOAT_EQ(expectedOutput[i], buffer[i]) << "at index " << i;
+    }
+}
+
+TEST(ChannelMixAcnTest, InPlaceHrzToFullDownmix) {
+    using namespace ::android::audio_utils::channels;
+    auto remix = IChannelMix::create(AUDIO_CHANNEL_ACN_ORDER_1); // 4 channels
+    ASSERT_NE(nullptr, remix);
+
+    const size_t frames = 10;
+    // inChannels: 5 channels (HRZ Order 2)
+    const size_t inChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_2_HRZ);
+    // outChannels: 4 channels (Full Order 1)
+    const size_t outChannels = audio_channel_count_from_acn_mask(AUDIO_CHANNEL_ACN_ORDER_1);
+
+    std::vector<float> buffer(frames * inChannels);
+    for (size_t i = 0; i < buffer.size(); ++i) {
+        buffer[i] = (float)i / buffer.size();
+    }
+
+    // Capture expected output
+    std::vector<float> expectedOutput(frames * outChannels, -2.f);
+    ASSERT_TRUE(remix->process(buffer.data(), expectedOutput.data(), frames,
+                    false /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_2_HRZ));
+
+    // Run in-place
+    ASSERT_TRUE(remix->process(buffer.data(), buffer.data(), frames,
+                    false /* accumulate */, AUDIO_CHANNEL_ACN_ORDER_2_HRZ));
+
+    // Verify
+    for (size_t i = 0; i < frames * outChannels; ++i) {
+        EXPECT_FLOAT_EQ(expectedOutput[i], buffer[i]) << "at index " << i;
+    }
 }

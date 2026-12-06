@@ -64,6 +64,9 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
     <typedef name="rectangle">
       <language name="java">android.graphics.Rect</language>
     </typedef>
+    <typedef name="path">
+      <language name="java">android.graphics.Path</language>
+    </typedef>
     <typedef name="size">
       <language name="java">android.util.Size</language>
     </typedef>
@@ -214,7 +217,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
               (or defaults if AWB has never been run).
             </notes>
             </value>
-            <value hal_version="3.11" aconfig_flag="color_temperature">CCT
+            <value hal_version="3.11">CCT
               <notes>Use
                 android.colorCorrection.colorTemperature and
                 android.colorCorrection.colorTint to adjust the white balance based
@@ -437,7 +440,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
       </static>
       <controls>
         <entry name="colorTemperature" type="int32" visibility="public" optional="true"
-          aconfig_flag="color_temperature" hal_version="3.11">
+          hal_version="3.11">
           <description>
             Specifies the color temperature for CCT mode in Kelvin
             to adjust the white balance of the image.
@@ -457,7 +460,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
           </details>
         </entry>
         <entry name="colorTint" type="int32" visibility="public" optional="true"
-          aconfig_flag="color_temperature" hal_version="3.11">
+          hal_version="3.11">
           <description>
             Specifies the color tint for CCT mode to adjust the white
             balance of the image.
@@ -490,7 +493,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
       <static>
         <entry name="colorTemperatureRange" type="int32" visibility="public"
                optional="true" container="array" typedef="rangeInt"
-               aconfig_flag="color_temperature" hal_version="3.11">
+               hal_version="3.11">
           <array>
             <size>2</size>
           </array>
@@ -510,7 +513,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
         </entry>
         <entry name="availableModes" type="byte" visibility="public"
         optional="true" type_notes="list of enums" container="array" typedef="enumList"
-        aconfig_flag="color_temperature" hal_version="3.11">
+        hal_version="3.11">
           <array>
             <size>n</size>
           </array>
@@ -948,8 +951,8 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
               region is used, all non-zero weights will have the same effect. A region with 0
               weight is ignored.
 
-              If all regions have 0 weight, then no specific metering area needs to be used by the
-              camera device.
+              If all regions have 0 weight, the camera device returns to the default
+              auto-exposure metering behavior.
 
               If the metering region is outside the used android.scaler.cropRegion returned in
               capture result metadata, the camera device will ignore the sections outside the crop
@@ -1304,8 +1307,8 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
               is used, all non-zero weights will have the same effect. A region with 0 weight is
               ignored.
 
-              If all regions have 0 weight, then no specific metering area needs to be used by the
-              camera device. The capture result will either be a zero weight region as well, or
+              If all regions have 0 weight, the camera device returns to the default focus metering
+              behavior. The capture result will either be a zero weight region as well, or
               the region selected by the camera device as the focus area of interest.
 
               If the metering region is outside the used android.scaler.cropRegion returned in
@@ -1665,8 +1668,8 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
               only one region is used, all non-zero weights will have the same effect. A region with
               0 weight is ignored.
 
-              If all regions have 0 weight, then no specific metering area needs to be used by the
-              camera device.
+              If all regions have 0 weight, the camera device returns to the default white balance
+              metering behavior.
 
               If the metering region is outside the used android.scaler.cropRegion returned in
               capture result metadata, the camera device will ignore the sections outside the crop
@@ -4102,7 +4105,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
       </dynamic>
       <controls>
         <entry name="zoomMethod" type="byte" visibility="fwk_public" enum="true"
-            hwlevel="limited" aconfig_flag="zoom_method" hal_version="3.11">
+            hwlevel="limited" hal_version="3.11">
           <enum>
             <value id="0">AUTO
             <notes>
@@ -4148,7 +4151,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
       </dynamic>
       <controls>
         <entry name="aePriorityMode" type="byte" visibility="public"
-            optional="true" enum="true" aconfig_flag="ae_priority" hal_version="3.11">
+            optional="true" enum="true" hal_version="3.11">
           <enum>
             <value>OFF
               <notes>
@@ -4206,7 +4209,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
       <static>
         <entry name="aeAvailablePriorityModes" type="byte" visibility="public"
                type_notes="list of enums" container="array" typedef="enumList"
-               aconfig_flag="ae_priority" hal_version="3.11">
+               hal_version="3.11">
           <array>
             <size>n</size>
           </array>
@@ -8461,6 +8464,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
           YUV_420_888    | 1280x720 (720)                               | FULL           | if 720p &lt;= activeArraySize
           YUV_420_888    | 640x480 (480p)                               | FULL           | if 480p &lt;= activeArraySize
           YUV_420_888    | 320x240 (240p)                               | FULL           | if 240p &lt;= activeArraySize
+          YUV_420_888    | all output sizes available for JPEG          | FULL           |
           YUV_420_888    | all output sizes available for FULL hardware level, up to the maximum video size | LIMITED        |
           IMPLEMENTATION_DEFINED | same as YUV_420_888                  | Any            |
 
@@ -8701,6 +8705,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
           {@link android.graphics.ImageFormat#YUV_420_888}   | 1280x720 (720)                               | FULL           | if 720p &lt;= activeArraySize
           {@link android.graphics.ImageFormat#YUV_420_888}   | 640x480 (480p)                               | FULL           | if 480p &lt;= activeArraySize
           {@link android.graphics.ImageFormat#YUV_420_888}   | 320x240 (240p)                               | FULL           | if 240p &lt;= activeArraySize
+          {@link android.graphics.ImageFormat#YUV_420_888}   | all output sizes available for JPEG          | FULL           |
           {@link android.graphics.ImageFormat#YUV_420_888}   | all output sizes available for FULL hardware level, up to the maximum video size | LIMITED        |
           {@link android.graphics.ImageFormat#PRIVATE}       | same as YUV_420_888                          | Any            |
 
@@ -13518,7 +13523,7 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
           </details>
         </entry>
         <entry name="deviceType" type="byte" visibility="public" enum="true" hwlevel="legacy"
-               aconfig_flag="camera_device_type_api" hal_version="3.12">
+               hal_version="3.12">
           <enum>
             <value>BUILT_IN
             <notes>
@@ -15343,6 +15348,73 @@ xsi:schemaLocation="http://schemas.android.com/service/camera/metadata/ metadata
 
             The value will be {@code UNKNOWN} in the following auto exposure modes: ON_AUTO_FLASH,
             ON_ALWAYS_FLASH, ON_AUTO_FLASH_REDEYE, or ON_EXTERNAL_FLASH.
+          </details>
+        </entry>
+        <entry name="subjectSegmentationPathData" type="float" visibility="fwk_only"
+        container="array" aconfig_flag="extension_green_screen" hal_version="3.12">
+          <array>
+            <size>n</size>
+          </array>
+          <description>The raw float array representing the subject segmentation path.
+          </description>
+          <details>
+            This tag contains the serialized path data populated by the camera HAL
+            or the extension implementation. It is used to reconstruct the synthetic
+            {@link android.hardware.camera2.CaptureResult#EXTENSION_SUBJECT_SEGMENTATION_PATH} key.
+          </details>
+          <hal_details>
+            The path is represented as a flat float array as a sequence of segments.
+
+            Each segment starts with a float representing the command (Verb),
+            and maps to the following Java {@link android.graphics.Path} methods
+            during reconstruction:
+
+            *   **0.0 (MOVE)**: Followed by 2 floats `[x, y]`.
+                Calls {@link android.graphics.Path#moveTo} with the destination point.
+            *   **1.0 (LINE)**: Followed by 2 floats `[x, y]`.
+                Calls {@link android.graphics.Path#lineTo} with the destination point.
+            *   **2.0 (QUAD)**: Followed by 4 floats `[ctrlX, ctrlY, endX, endY]`.
+                Calls {@link android.graphics.Path#quadTo} with the control and end points.
+            *   **3.0 (CONIC)**: Followed by 5 floats `[ctrlX, ctrlY, endX, endY, weight]`.
+                Calls {@link android.graphics.Path#conicTo} with the control point, end point, and conic weight.
+            *   **4.0 (CUBIC)**: Followed by 6 floats `[ctrl1X, ctrl1Y, ctrl2X, ctrl2Y, endX, endY]`.
+                Calls {@link android.graphics.Path#cubicTo} with the two control points and the end point.
+            *   **5.0 (CLOSE)**: Followed by 0 floats.
+                Calls {@link android.graphics.Path#close} to close the current contour.
+
+            The start point of each segment (except MOVE) is implicitly the
+            end point of the previous segment and is not serialized.
+
+            Note: The VERB_DONE command (6.0) is not serialized into the array.
+            The end of the array indicates the end of the path.
+          </hal_details>
+        </entry>
+        <entry name="subjectSegmentationPath" type="float" visibility="fwk_system_public"
+               synthetic="true" typedef="path" aconfig_flag="extension_green_screen" hal_version="3.12">
+          <description>Indicates the path of the persons in the image when the
+          extension is
+          {@link android.hardware.camera2.CameraExtensionCharacteristics#EXTENSION_SUBJECT_SEGMENTATION}.
+          </description>
+          <details>
+            The path segmentation is produced by the camera device, and
+            indicates the spatial boundaries of the persons/subjects in the frame.
+
+            The coordinates of the path points are defined within the boundaries of the
+            preview output surface buffer. The coordinate origin (0, 0) is at the top-left
+            corner, and the maximum coordinates match the width and height of the preview
+            output.
+
+            This key is designed for green screen features during screen recording, where the user's
+            front-facing camera feed is overlaid onto the other contents on the screen. This
+            path can be used to perform hit-testing to determine if the user is interacting with
+            the virtual objects on the screen or with the segmented subject.
+
+            This key must be available if the capture session is an
+            {@link android.hardware.camera2.CameraExtensionCharacteristics#EXTENSION_SUBJECT_SEGMENTATION}
+            extension session.
+
+            If no subject is detected in the frame, the path result
+            is expected to be present but empty.
           </details>
         </entry>
       </dynamic>

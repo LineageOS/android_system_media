@@ -29,6 +29,7 @@
 #include "audio-base-utils.h"
 #include "audio-base.h"
 #include "audio-hal-enums.h"
+#include "audio-no-system-decls.h"
 #include "audio_common-base.h"
 
 /*
@@ -350,6 +351,11 @@ static inline CONSTEXPR audio_channel_mask_t audio_channel_mask_from_representat
         audio_channel_representation_t representation, uint32_t bits)
 {
     return (audio_channel_mask_t) ((representation << AUDIO_CHANNEL_COUNT_MAX) | bits);
+}
+
+static inline CONSTEXPR bool audio_is_acn_channel_mask(audio_channel_mask_t channel)
+{
+    return audio_channel_mask_get_representation(channel) == AUDIO_CHANNEL_REPRESENTATION_ACN;
 }
 
 /*
@@ -1032,6 +1038,7 @@ static inline bool audio_gains_are_equal(const struct audio_gain* lhs, const str
 extern "C++" {
 #include <map>
 #include <set>
+#include <stdatomic.h>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -1190,6 +1197,11 @@ static inline bool audio_ports_v7_are_equal(
                    lhs->extra_audio_descriptors, lhs->num_extra_audio_descriptors,
                    rhs->extra_audio_descriptors, rhs->num_extra_audio_descriptors);
 }
+
+struct audio_mmap_track_cblk_t {
+    atomic_llong readCounter;
+    atomic_llong writeCounter;
+};
 
 } // extern "C++"
 #endif // __cplusplus
@@ -1585,6 +1597,51 @@ static inline CONSTEXPR uint32_t audio_channel_count_from_acn_mask(audio_channel
 
 static inline CONSTEXPR bool audio_acn_mask_is_horizontal(audio_channel_mask_t mask) {
     return (mask & AUDIO_ACN_HORIZONTAL) == AUDIO_ACN_HORIZONTAL;
+}
+
+/**
+ * A fast integer square root helper for Ambisonics (ACN) channel calculations.
+ * Clamps to 15 for values >= 225, which corresponds to the maximum supported ACN order 14.
+ * Input 'n' must be less than 256.
+ */
+static inline CONSTEXPR int audio_acn_int_sqrt(uint32_t n) {
+    if (n >= 225) return 15;
+#ifdef __cplusplus
+    constexpr
+#else
+    static const
+#endif
+    uint8_t table[] = {
+        0,
+        1, 1, 1,
+        2, 2, 2, 2, 2,
+        3, 3, 3, 3, 3, 3, 3,
+        4, 4, 4, 4, 4, 4, 4, 4, 4,
+        5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+        8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+        9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9,
+        10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
+        11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,
+        12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,
+        12, 12,
+        13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13,
+        13, 13, 13, 13,
+        14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14,
+        14, 14, 14, 14, 14, 14
+    };
+    return table[n];
+}
+
+static inline CONSTEXPR int audio_acn_mask_to_order(audio_channel_mask_t mask) {
+    int count = audio_channel_count_from_acn_mask(mask);
+    if (count < 1) return -1;
+    if (audio_acn_mask_is_horizontal(mask)) {
+        return (count - 1) / 2;
+    } else {
+        return audio_acn_int_sqrt(count) - 1;
+    }
 }
 
 /* Returns the number of channels from an input channel mask,
@@ -2412,8 +2469,6 @@ static inline bool audio_is_system_usage(audio_usage_t audioUsage)
         case AUDIO_USAGE_VEHICLE_STATUS:
         case AUDIO_USAGE_ANNOUNCEMENT:
         case AUDIO_USAGE_SPEAKER_CLEANUP:
-        case AUDIO_USAGE_NOTIFICATION_VIBRATION:
-        case AUDIO_USAGE_RINGTONE_VIBRATION:
             return true;
         default:
             return false;
@@ -2499,15 +2554,17 @@ __END_DECLS
  * used to select a specific language presentation for next generation audio codecs. */
 #define AUDIO_PARAMETER_KEY_AUDIO_LANGUAGE_PREFERRED "audio_language_preferred"
 
+/* The legacy parameters 'closing' and 'exiting' are unified under the thread exiting condition
+ * in the AIDL interface. See b/73175392 for context.
+ */
+
 /* Set to "true" when the AudioOutputDescriptor is closing.
  * This notification is used by A2DP HAL.
- * TODO(b/73175392) unify with exiting in the AIDL interface.
  */
 #define AUDIO_PARAMETER_KEY_CLOSING "closing"
 
 /* Set to "1" on AudioFlinger preExit() for the thread.
  * This notification is used by the remote submix and A2DP HAL.
- * TODO(b/73175392) unify with closing in the AIDL interface.
  */
 #define AUDIO_PARAMETER_KEY_EXITING "exiting"
 

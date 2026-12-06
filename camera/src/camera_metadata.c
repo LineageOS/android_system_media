@@ -555,11 +555,10 @@ int validate_camera_metadata_structure(const camera_metadata_t *metadata,
             return CAMERA_METADATA_VALIDATION_ERROR;
         }
 
-        // TODO: fix vendor_tag_ops across processes so we don't need to special
-        //       case vendor-specific tags
         uint32_t tag_section = entry.tag >> 16;
         int tag_type = get_local_camera_metadata_tag_type(entry.tag, header);
-        if (tag_type != (int)entry.type && tag_section < VENDOR_SECTION) {
+        // Use vendor_tag_ops across processes when possible
+        if (tag_type != (int)entry.type && ((tag_section < VENDOR_SECTION) || (tag_type != -1))) {
             ALOGE("%s: Entry index %zu (0x%x) had tag type %d, but the type was %d",
                   __FUNCTION__, i, entry.tag, tag_type, entry.type);
             return CAMERA_METADATA_VALIDATION_ERROR;
@@ -590,11 +589,11 @@ int validate_camera_metadata_structure(const camera_metadata_t *metadata,
 
             size_t data_entry_end = entry.data.offset + data_size;
             if (data_entry_end < entry.data.offset || // overflow check
-                data_entry_end > metadata->data_capacity) {
+                data_entry_end > metadata->data_count) {
 
-                ALOGE("%s: Entry index %zu data ends (%zu) beyond the capacity "
+                ALOGE("%s: Entry index %zu data ends (%zu) beyond the count "
                       "%" PRIu32, __FUNCTION__, i, data_entry_end,
-                      metadata->data_capacity);
+                      metadata->data_count);
                 return CAMERA_METADATA_VALIDATION_ERROR;
             }
 

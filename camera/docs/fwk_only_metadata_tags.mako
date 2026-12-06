@@ -41,4 +41,18 @@ constexpr std::array kFwkOnlyMetadataKeys = {
   %endfor
 };
 
+/**
+ * Framework only CaptureResult keys. To be used for filtering out keys in CaptureResult
+ * before sending to clients. Should not filter keys that should be sent to clients.
+ */
+constexpr std::array kFwkOnlyDynamicKeys = {
+  %for sec in find_all_sections(metadata):
+    %for entry in remove_synthetic(find_unique_entries(sec)):
+      %if metadata.is_entry_this_kind(entry, 'dynamic') and entry.visibility == 'fwk_only':
+        ${entry.name |csym},
+      %endif
+    %endfor
+  %endfor
+};
+
 } //namespace android

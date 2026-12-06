@@ -56,6 +56,8 @@
 #include <string.h>
 #include <sys/cdefs.h>
 
+#include "audio-no-system-decls.h"
+
 __BEGIN_DECLS
 
 #define AUDIO_ENUM_QUOTE(x) #x
@@ -888,6 +890,7 @@ inline bool audio_stream_type_from_string(const char* s, audio_stream_type_t* t)
     V(AUDIO_USAGE_VEHICLE_STATUS, 1002) \
     V(AUDIO_USAGE_ANNOUNCEMENT, 1003) \
     V(AUDIO_USAGE_SPEAKER_CLEANUP, 1004) \
+    /* TODO(b/514410586): Cleanup vibration usage types */ \
     V(AUDIO_USAGE_NOTIFICATION_VIBRATION, 1005) \
     V(AUDIO_USAGE_RINGTONE_VIBRATION, 1006)
 #ifdef AUDIO_NO_SYSTEM_DECLARATIONS

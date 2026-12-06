@@ -8,6 +8,14 @@ package {
     default_applicable_licenses: ["system_media_license"],
 }
 
+cc_library_headers {
+    name: "camera_metadata_tests_fake_vendor_headers",
+    export_include_dirs: ["."],
+    visibility: [
+        "//frameworks/av/camera/tests:__subpackages__",
+    ],
+}
+
 cc_test {
     name: "camera_metadata_tests",
     srcs: ["camera_metadata_tests.cpp"],

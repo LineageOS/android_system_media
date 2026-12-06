@@ -37,6 +37,7 @@
 namespace android::audio_utils {
 
 constexpr int32_t kSecondsPerMelValue = 1;
+constexpr size_t kMaxChunkDurationMs = 20;
 constexpr float kMelAdjustmentDb = -3.f;
 
 // Estimated offset defined in Table39 of IEC62368-1 3rd edition
@@ -124,8 +125,8 @@ MelProcessor::MelProcessor(uint32_t sampleRate,
       mFramesPerMelValue(sampleRate * kSecondsPerMelValue),
       mChannelCount(channelCount),
       mFormat(format),
-      mAWeightSamples(mFramesPerMelValue * mChannelCount),
-      mFloatSamples(mFramesPerMelValue * mChannelCount),
+      mAWeightSamples(sampleRate * kMaxChunkDurationMs / 1000 * channelCount),
+      mFloatSamples(sampleRate * kMaxChunkDurationMs / 1000 * channelCount),
       mCurrentChannelEnergy(channelCount, 0.0f),
       mMelValues(maxMelsCallback),
       mDeviceId(deviceId),
@@ -233,19 +234,17 @@ void MelProcessor::updateAudioFormat(uint32_t sampleRate,
 
     std::lock_guard l(mLock);
 
-    bool differentSampleRate = (mSampleRate != sampleRate);
-    bool differentChannelCount = (mChannelCount != channelCount);
-
     mSampleRate = sampleRate;
     mFramesPerMelValue = sampleRate * kSecondsPerMelValue;
     mChannelCount = channelCount;
     mFormat = format;
 
-    if (differentSampleRate || differentChannelCount) {
-        mAWeightSamples.resize(mFramesPerMelValue * mChannelCount);
-        mFloatSamples.resize(mFramesPerMelValue * mChannelCount);
+    if (const size_t chunkSamplesLimit = mSampleRate * kMaxChunkDurationMs / 1000 * mChannelCount;
+        chunkSamplesLimit != mAWeightSamples.size()) {
+        mAWeightSamples.resize(chunkSamplesLimit);
+        mFloatSamples.resize(chunkSamplesLimit);
     }
-    if (differentChannelCount) {
+    if (mChannelCount != mCurrentChannelEnergy.size()) {
         mCurrentChannelEnergy.resize(channelCount);
     }
 
@@ -254,20 +253,34 @@ void MelProcessor::updateAudioFormat(uint32_t sampleRate,
 
 void MelProcessor::applyAWeight_l(const void* buffer, size_t samples)
 {
-    memcpy_by_audio_format(mFloatSamples.data(), AUDIO_FORMAT_PCM_FLOAT, buffer, mFormat, samples);
+    const size_t bytes_per_sample = audio_bytes_per_sample(mFormat);
+    const size_t chunkSamplesLimit = mAWeightSamples.size();
 
-    float* tempFloat[2] = { mFloatSamples.data(), mAWeightSamples.data() };
-    int inIdx = 1, outIdx = 0;
-    const size_t frames = samples / mChannelCount;
-    for (const auto& biquad : mCascadedBiquads) {
-        outIdx ^= 1;
-        inIdx ^= 1;
-        biquad->process(tempFloat[outIdx], tempFloat[inIdx], frames);
-    }
+    while (samples > 0) {
+        const size_t chunkSamples = std::min(samples, chunkSamplesLimit);
+        const size_t frames = chunkSamples / mChannelCount;
 
-    // should not be the case since the size is odd
-    if (!(mCascadedBiquads.size() & 1)) {
-        std::swap(mFloatSamples, mAWeightSamples);
+        memcpy_by_audio_format(mFloatSamples.data(), AUDIO_FORMAT_PCM_FLOAT, buffer, mFormat,
+                               chunkSamples);
+
+        float* tempFloat[2] = { mFloatSamples.data(), mAWeightSamples.data() };
+        int inIdx = 1, outIdx = 0;
+        for (const auto& biquad : mCascadedBiquads) {
+            outIdx ^= 1;
+            inIdx ^= 1;
+            biquad->process(tempFloat[outIdx], tempFloat[inIdx], frames);
+        }
+
+        // As the number of biquads is odd, mAWeightSamples is generally the output,
+        // but outIdx is always correct.
+        audio_utils_accumulate_energy(tempFloat[outIdx],
+                                      AUDIO_FORMAT_PCM_FLOAT,
+                                      chunkSamples,
+                                      mChannelCount,
+                                      mCurrentChannelEnergy.data());
+
+        samples -= chunkSamples;
+        buffer = (const uint8_t*) buffer + chunkSamples * bytes_per_sample;
     }
 }
 
@@ -338,11 +351,6 @@ int32_t MelProcessor::process(const void* buffer, size_t bytes) {
 
         applyAWeight_l(buffer, processSamples);
 
-        audio_utils_accumulate_energy(mAWeightSamples.data(),
-                                      AUDIO_FORMAT_PCM_FLOAT,
-                                      processSamples,
-                                      mChannelCount,
-                                      mCurrentChannelEnergy.data());
         mCurrentSamples += processSamples;
 
         ALOGVV(

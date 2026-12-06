@@ -62,7 +62,7 @@ unsigned proxy_get_latency(const alsa_device_proxy * proxy);
 int proxy_scan_rates(alsa_device_proxy * proxy, const unsigned sample_rates[],
                      bool require_exact_match);
 
-/* I/O */
+/* I/O for blocking mode */
 int proxy_write(alsa_device_proxy * proxy, const void *data, unsigned int count);
 int proxy_write_with_retries(
         alsa_device_proxy * proxy, const void *data, unsigned int count, int tries);

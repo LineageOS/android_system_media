@@ -1513,6 +1513,10 @@
             ><a href="#dynamic_android.extension.strength">android.extension.strength</a></li>
             <li
             ><a href="#dynamic_android.extension.nightModeIndicator">android.extension.nightModeIndicator</a></li>
+            <li
+            ><a href="#dynamic_android.extension.subjectSegmentationPathData">android.extension.subjectSegmentationPathData</a></li>
+            <li
+            ><a href="#dynamic_android.extension.subjectSegmentationPath">android.extension.subjectSegmentationPath</a></li>
           </ul>
         </li>
       </ul> <!-- toc_section -->
@@ -3483,8 +3487,8 @@ camera device will add the weights in the overlap region.<wbr/></p>
 <p>The weights are relative to weights of other exposure metering regions,<wbr/> so if only one
 region is used,<wbr/> all non-zero weights will have the same effect.<wbr/> A region with 0
 weight is ignored.<wbr/></p>
-<p>If all regions have 0 weight,<wbr/> then no specific metering area needs to be used by the
-camera device.<wbr/></p>
+<p>If all regions have 0 weight,<wbr/> the camera device returns to the default
+auto-exposure metering behavior.<wbr/></p>
 <p>If the metering region is outside the used <a href="#controls_android.scaler.cropRegion">android.<wbr/>scaler.<wbr/>crop<wbr/>Region</a> returned in
 capture result metadata,<wbr/> the camera device will ignore the sections outside the crop
 region and output only the intersection rectangle as the metering region in the result
@@ -4009,8 +4013,8 @@ camera device will add the weights in the overlap region.<wbr/></p>
 <p>The weights are relative to weights of other metering regions,<wbr/> so if only one region
 is used,<wbr/> all non-zero weights will have the same effect.<wbr/> A region with 0 weight is
 ignored.<wbr/></p>
-<p>If all regions have 0 weight,<wbr/> then no specific metering area needs to be used by the
-camera device.<wbr/> The capture result will either be a zero weight region as well,<wbr/> or
+<p>If all regions have 0 weight,<wbr/> the camera device returns to the default focus metering
+behavior.<wbr/> The capture result will either be a zero weight region as well,<wbr/> or
 the region selected by the camera device as the focus area of interest.<wbr/></p>
 <p>If the metering region is outside the used <a href="#controls_android.scaler.cropRegion">android.<wbr/>scaler.<wbr/>crop<wbr/>Region</a> returned in
 capture result metadata,<wbr/> the camera device will ignore the sections outside the crop
@@ -4517,8 +4521,8 @@ camera device will add the weights in the overlap region.<wbr/></p>
 <p>The weights are relative to weights of other white balance metering regions,<wbr/> so if
 only one region is used,<wbr/> all non-zero weights will have the same effect.<wbr/> A region with
 0 weight is ignored.<wbr/></p>
-<p>If all regions have 0 weight,<wbr/> then no specific metering area needs to be used by the
-camera device.<wbr/></p>
+<p>If all regions have 0 weight,<wbr/> the camera device returns to the default white balance
+metering behavior.<wbr/></p>
 <p>If the metering region is outside the used <a href="#controls_android.scaler.cropRegion">android.<wbr/>scaler.<wbr/>crop<wbr/>Region</a> returned in
 capture result metadata,<wbr/> the camera device will ignore the sections outside the crop
 region and output only the intersection rectangle as the metering region in the result
@@ -9123,8 +9127,8 @@ camera device will add the weights in the overlap region.<wbr/></p>
 <p>The weights are relative to weights of other exposure metering regions,<wbr/> so if only one
 region is used,<wbr/> all non-zero weights will have the same effect.<wbr/> A region with 0
 weight is ignored.<wbr/></p>
-<p>If all regions have 0 weight,<wbr/> then no specific metering area needs to be used by the
-camera device.<wbr/></p>
+<p>If all regions have 0 weight,<wbr/> the camera device returns to the default
+auto-exposure metering behavior.<wbr/></p>
 <p>If the metering region is outside the used <a href="#controls_android.scaler.cropRegion">android.<wbr/>scaler.<wbr/>crop<wbr/>Region</a> returned in
 capture result metadata,<wbr/> the camera device will ignore the sections outside the crop
 region and output only the intersection rectangle as the metering region in the result
@@ -9956,8 +9960,8 @@ camera device will add the weights in the overlap region.<wbr/></p>
 <p>The weights are relative to weights of other metering regions,<wbr/> so if only one region
 is used,<wbr/> all non-zero weights will have the same effect.<wbr/> A region with 0 weight is
 ignored.<wbr/></p>
-<p>If all regions have 0 weight,<wbr/> then no specific metering area needs to be used by the
-camera device.<wbr/> The capture result will either be a zero weight region as well,<wbr/> or
+<p>If all regions have 0 weight,<wbr/> the camera device returns to the default focus metering
+behavior.<wbr/> The capture result will either be a zero weight region as well,<wbr/> or
 the region selected by the camera device as the focus area of interest.<wbr/></p>
 <p>If the metering region is outside the used <a href="#controls_android.scaler.cropRegion">android.<wbr/>scaler.<wbr/>crop<wbr/>Region</a> returned in
 capture result metadata,<wbr/> the camera device will ignore the sections outside the crop
@@ -11010,8 +11014,8 @@ camera device will add the weights in the overlap region.<wbr/></p>
 <p>The weights are relative to weights of other white balance metering regions,<wbr/> so if
 only one region is used,<wbr/> all non-zero weights will have the same effect.<wbr/> A region with
 0 weight is ignored.<wbr/></p>
-<p>If all regions have 0 weight,<wbr/> then no specific metering area needs to be used by the
-camera device.<wbr/></p>
+<p>If all regions have 0 weight,<wbr/> the camera device returns to the default white balance
+metering behavior.<wbr/></p>
 <p>If the metering region is outside the used <a href="#controls_android.scaler.cropRegion">android.<wbr/>scaler.<wbr/>crop<wbr/>Region</a> returned in
 capture result metadata,<wbr/> the camera device will ignore the sections outside the crop
 region and output only the intersection rectangle as the metering region in the result
@@ -24920,6 +24924,12 @@ This new minimum required output stream configurations are illustrated by the ta
 </tr>
 <tr>
 <td style="text-align: center;">YUV_<wbr/>420_<wbr/>888</td>
+<td style="text-align: center;">all output sizes available for JPEG</td>
+<td style="text-align: center;">FULL</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">YUV_<wbr/>420_<wbr/>888</td>
 <td style="text-align: center;">all output sizes available for FULL hardware level,<wbr/> up to the maximum video size</td>
 <td style="text-align: center;">LIMITED</td>
 <td style="text-align: center;"></td>
@@ -25376,6 +25386,12 @@ This new minimum required output stream configurations are illustrated by the ta
 <td style="text-align: center;">320x240 (240p)</td>
 <td style="text-align: center;">FULL</td>
 <td style="text-align: center;">if 240p &lt;= activeArraySize</td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="https://developer.android.com/reference/android/graphics/ImageFormat.html#YUV_420_888">Image<wbr/>Format#YUV_<wbr/>420_<wbr/>888</a></td>
+<td style="text-align: center;">all output sizes available for JPEG</td>
+<td style="text-align: center;">FULL</td>
+<td style="text-align: center;"></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="https://developer.android.com/reference/android/graphics/ImageFormat.html#YUV_420_888">Image<wbr/>Format#YUV_<wbr/>420_<wbr/>888</a></td>
@@ -42965,6 +42981,156 @@ and will be available in both
 <a href="https://developer.android.com/reference/android/hardware/camera2/CameraExtensionSession.html">sessions</a>.<wbr/></p>
 <p>The value will be {@code UNKNOWN} in the following auto exposure modes: ON_<wbr/>AUTO_<wbr/>FLASH,<wbr/>
 ON_<wbr/>ALWAYS_<wbr/>FLASH,<wbr/> ON_<wbr/>AUTO_<wbr/>FLASH_<wbr/>REDEYE,<wbr/> or ON_<wbr/>EXTERNAL_<wbr/>FLASH.<wbr/></p>
+            </td>
+          </tr>
+
+
+          <tr class="entry_spacer"><td class="entry_spacer" colspan="7"></td></tr>
+           <!-- end of entry -->
+        
+                
+          <tr class="entry" id="dynamic_android.extension.subjectSegmentationPathData">
+            <td class="entry_name
+             " rowspan="5">
+              android.<wbr/>extension.<wbr/>subject<wbr/>Segmentation<wbr/>Path<wbr/>Data
+            </td>
+            <td class="entry_type">
+                <span class="entry_type_name">float</span>
+                <span class="entry_type_container">x</span>
+
+                <span class="entry_type_array">
+                  n
+                </span>
+              <span class="entry_type_visibility"> [fwk_only]</span>
+
+
+
+
+
+
+            </td> <!-- entry_type -->
+
+            <td class="entry_description">
+              <p>The raw float array representing the subject segmentation path.<wbr/></p>
+            </td>
+
+            <td class="entry_units">
+            </td>
+
+            <td class="entry_range">
+            </td>
+
+            <td class="entry_hal_version">
+              <p>3.<wbr/>12</p>
+            </td>
+
+            <td class="entry_tags">
+            </td>
+
+          </tr>
+          <tr class="entries_header">
+            <th class="th_details" colspan="6">Details</th>
+          </tr>
+          <tr class="entry_cont">
+            <td class="entry_details" colspan="6">
+              <p>This tag contains the serialized path data populated by the camera HAL
+or the extension implementation.<wbr/> It is used to reconstruct the synthetic
+<a href="https://developer.android.com/reference/android/hardware/camera2/CaptureResult.html#EXTENSION_SUBJECT_SEGMENTATION_PATH">Capture<wbr/>Result#EXTENSION_<wbr/>SUBJECT_<wbr/>SEGMENTATION_<wbr/>PATH</a> key.<wbr/></p>
+            </td>
+          </tr>
+
+          <tr class="entries_header">
+            <th class="th_details" colspan="6">HAL Implementation Details</th>
+          </tr>
+          <tr class="entry_cont">
+            <td class="entry_details" colspan="6">
+              <p>The path is represented as a flat float array as a sequence of segments.<wbr/></p>
+<p>Each segment starts with a float representing the command (Verb),<wbr/>
+and maps to the following Java <a href="https://developer.android.com/reference/android/graphics/Path.html">Path</a> methods
+during reconstruction:</p>
+<ul>
+<li><strong>0.<wbr/>0 (MOVE)</strong>: Followed by 2 floats <code>[x,<wbr/> y]</code>.<wbr/>
+    Calls <a href="https://developer.android.com/reference/android/graphics/Path.html#moveTo">Path#moveTo</a> with the destination point.<wbr/></li>
+<li><strong>1.<wbr/>0 (LINE)</strong>: Followed by 2 floats <code>[x,<wbr/> y]</code>.<wbr/>
+    Calls <a href="https://developer.android.com/reference/android/graphics/Path.html#lineTo">Path#lineTo</a> with the destination point.<wbr/></li>
+<li><strong>2.<wbr/>0 (QUAD)</strong>: Followed by 4 floats <code>[ctrlX,<wbr/> ctrlY,<wbr/> endX,<wbr/> endY]</code>.<wbr/>
+    Calls <a href="https://developer.android.com/reference/android/graphics/Path.html#quadTo">Path#quadTo</a> with the control and end points.<wbr/></li>
+<li><strong>3.<wbr/>0 (CONIC)</strong>: Followed by 5 floats <code>[ctrlX,<wbr/> ctrlY,<wbr/> endX,<wbr/> endY,<wbr/> weight]</code>.<wbr/>
+    Calls <a href="https://developer.android.com/reference/android/graphics/Path.html#conicTo">Path#conicTo</a> with the control point,<wbr/> end point,<wbr/> and conic weight.<wbr/></li>
+<li><strong>4.<wbr/>0 (CUBIC)</strong>: Followed by 6 floats <code>[ctrl1X,<wbr/> ctrl1Y,<wbr/> ctrl2X,<wbr/> ctrl2Y,<wbr/> endX,<wbr/> endY]</code>.<wbr/>
+    Calls <a href="https://developer.android.com/reference/android/graphics/Path.html#cubicTo">Path#cubicTo</a> with the two control points and the end point.<wbr/></li>
+<li><strong>5.<wbr/>0 (CLOSE)</strong>: Followed by 0 floats.<wbr/>
+    Calls <a href="https://developer.android.com/reference/android/graphics/Path.html#close">Path#close</a> to close the current contour.<wbr/></li>
+</ul>
+<p>The start point of each segment (except MOVE) is implicitly the
+end point of the previous segment and is not serialized.<wbr/></p>
+<p>Note: The VERB_<wbr/>DONE command (6.<wbr/>0) is not serialized into the array.<wbr/>
+The end of the array indicates the end of the path.<wbr/></p>
+            </td>
+          </tr>
+
+          <tr class="entry_spacer"><td class="entry_spacer" colspan="7"></td></tr>
+           <!-- end of entry -->
+        
+                
+          <tr class="entry" id="dynamic_android.extension.subjectSegmentationPath">
+            <td class="entry_name
+             " rowspan="3">
+              android.<wbr/>extension.<wbr/>subject<wbr/>Segmentation<wbr/>Path
+            </td>
+            <td class="entry_type">
+                <span class="entry_type_name">float</span>
+
+              <span class="entry_type_visibility"> [fwk_system_public as path]</span>
+
+              <span class="entry_type_synthetic">[synthetic] </span>
+
+
+
+
+
+            </td> <!-- entry_type -->
+
+            <td class="entry_description">
+              <p>Indicates the path of the persons in the image when the
+extension is
+<a href="https://developer.android.com/reference/android/hardware/camera2/CameraExtensionCharacteristics.html#EXTENSION_SUBJECT_SEGMENTATION">Camera<wbr/>Extension<wbr/>Characteristics#EXTENSION_<wbr/>SUBJECT_<wbr/>SEGMENTATION</a>.<wbr/></p>
+            </td>
+
+            <td class="entry_units">
+            </td>
+
+            <td class="entry_range">
+            </td>
+
+            <td class="entry_hal_version">
+              <p>3.<wbr/>12</p>
+            </td>
+
+            <td class="entry_tags">
+            </td>
+
+          </tr>
+          <tr class="entries_header">
+            <th class="th_details" colspan="6">Details</th>
+          </tr>
+          <tr class="entry_cont">
+            <td class="entry_details" colspan="6">
+              <p>The path segmentation is produced by the camera device,<wbr/> and
+indicates the spatial boundaries of the persons/<wbr/>subjects in the frame.<wbr/></p>
+<p>The coordinates of the path points are defined within the boundaries of the
+preview output surface buffer.<wbr/> The coordinate origin (0,<wbr/> 0) is at the top-left
+corner,<wbr/> and the maximum coordinates match the width and height of the preview
+output.<wbr/></p>
+<p>This key is designed for green screen features during screen recording,<wbr/> where the user's
+front-facing camera feed is overlaid onto the other contents on the screen.<wbr/> This
+path can be used to perform hit-testing to determine if the user is interacting with
+the virtual objects on the screen or with the segmented subject.<wbr/></p>
+<p>This key must be available if the capture session is an
+<a href="https://developer.android.com/reference/android/hardware/camera2/CameraExtensionCharacteristics.html#EXTENSION_SUBJECT_SEGMENTATION">Camera<wbr/>Extension<wbr/>Characteristics#EXTENSION_<wbr/>SUBJECT_<wbr/>SEGMENTATION</a>
+extension session.<wbr/></p>
+<p>If no subject is detected in the frame,<wbr/> the path result
+is expected to be present but empty.<wbr/></p>
             </td>
           </tr>
 

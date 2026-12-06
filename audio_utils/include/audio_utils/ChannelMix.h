@@ -16,8 +16,11 @@
 
 #pragma once
 #include "channels.h"
+#include <algorithm>
 #include <math.h>
 #include <memory>
+#include <type_traits>
+#include <vector>
 
 namespace android::audio_utils::channels {
 
@@ -612,6 +615,26 @@ public:
     static bool isOutputChannelMaskSupported(audio_channel_mask_t outputChannelMask);
 };
 
+class AmbisonicsChannelMix : public IChannelMix {
+public:
+    explicit AmbisonicsChannelMix(audio_channel_mask_t outputChannelMask);
+
+    bool setInputChannelMask(audio_channel_mask_t inputChannelMask) override;
+    audio_channel_mask_t getInputChannelMask() const override { return mInputChannelMask; }
+    bool process(const float *src, float *dst, size_t frameCount, bool accumulate) const override;
+    bool process(const float *src, float *dst, size_t frameCount, bool accumulate,
+                 audio_channel_mask_t inputChannelMask) override;
+
+private:
+    const size_t mOutputChannelCount;
+    const bool mOutputIsHrz;
+
+    audio_channel_mask_t mInputChannelMask = AUDIO_CHANNEL_NONE;
+    size_t mInputChannelCount = 0;
+    bool mUseMapping = false;
+    std::vector<int> mMapping;
+};
+
 /**
  * ChannelMix
  *
@@ -619,7 +642,11 @@ public:
  *
  */
 template <audio_channel_mask_t OUTPUT_CHANNEL_MASK>
-class ChannelMix : public IChannelMix {
+class ChannelMix;
+
+template <audio_channel_mask_t OUTPUT_CHANNEL_MASK>
+requires (!audio_is_acn_channel_mask(OUTPUT_CHANNEL_MASK))
+class ChannelMix<OUTPUT_CHANNEL_MASK> : public IChannelMix {
 public:
     /**
      * Creates a ChannelMix object
@@ -818,6 +845,18 @@ private:
         }
         return true;
     }
+};
+
+template <audio_channel_mask_t OUTPUT_CHANNEL_MASK>
+requires (audio_is_acn_channel_mask(OUTPUT_CHANNEL_MASK))
+class ChannelMix<OUTPUT_CHANNEL_MASK>
+        : public AmbisonicsChannelMix {
+public:
+    explicit ChannelMix(audio_channel_mask_t inputChannelMask)
+        : AmbisonicsChannelMix(OUTPUT_CHANNEL_MASK) {
+        setInputChannelMask(inputChannelMask);
+    }
+    ChannelMix() : AmbisonicsChannelMix(OUTPUT_CHANNEL_MASK) {}
 };
 
 } // android::audio_utils::channels
